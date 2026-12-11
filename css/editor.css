@@ -9,3 +9,5 @@ button.sm{padding:2px 10px;font-size:12px}
 .list{max-height:220px;overflow:auto;background:#ead9b0;color:#2a1d0f;border-radius:6px;margin-top:8px}
 .list div{padding:3px 8px;cursor:pointer}.list div:hover{background:#d9c38b}
 .ic{max-width:340px}
+.sg{display:grid;gap:6px 8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.sg label{font-size:10px;margin:0 0 1px}
+summary{cursor:pointer}
