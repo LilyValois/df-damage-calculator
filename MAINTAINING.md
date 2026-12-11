@@ -10,7 +10,7 @@
 ## Adding or fixing items (the weekly routine)
 1. Open `tools/editor.html` on the live site (your address plus `/tools/editor.html`).
 2. Choose the slot. The editor opens that slot's file automatically. If it cannot, click "choose the file yourself" and pick the file from your computer or from the repository.
-3. Type the item as the game's Item Details window shows it: name, level, item type, DA/DC, and for weapons the element and damage range. Type the Stats line and the Resists line the way the game writes them (for example `Block +6, Crit +15, STR +24`).
+3. Type the item as the game's Item Details window shows it: name, level, item type, DA/DC, and for weapons the element and damage range. Type the Stats line and the Resists line the way the game writes them (for example `Block +6, Crit +15, STR +24`). The small boxes under each line show the same numbers one stat at a time. You can paste a whole line into the big box and the small boxes fill in, or change a single stat in its box and the line updates.
    For a cosmetic item (the game's Cos tag), tick **Cosmetic**. It does not need damage or stats.
 4. Check the preview card against the game. Red messages say what could not be understood.
 5. Click **Save item**. Repeat for other items.
@@ -19,6 +19,11 @@
 
 ## Classes
 Use the **Classes** tab of the editor in the same way and upload the new `classes.json` into `data`. A class can only use passives the page already knows (Paranoia and Focus). A new kind of passive needs a change to `index.html`.
+
+## If the site does not show your update straight away
+GitHub takes a minute or two to publish an upload, and sometimes up to about ten. The calculator and the editor ask the server for fresh data every time they open, so waiting a few minutes and reloading is normally enough. If an old version still shows, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on a Mac). Visitors never need to clear their browser's cache for data changes.
+
+For look changes, the page files can be kept by browsers for a few minutes, so bump the `?v=` number on the CSS links as described below.
 
 ## Undoing a mistake
 Open the file in the repository, click **History**, find the earlier version and restore it.

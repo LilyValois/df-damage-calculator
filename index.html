@@ -32,7 +32,7 @@ const C=o=>({cm:1.75,crit:5,xc:0,mpm:5,bpd:[0,0,0],res:{},pas:"",...o});
 const CLS={"Custom":C({crit:0,mpm:0})};
 const SLOTF={Weapons:"weapons",Capes:"capes",Rings:"rings",Helms:"helms",Necklaces:"necklaces",Trinkets:"trinkets",Belts:"belts",Bracers:"bracers"};
 function rowsFromItems(a){return a.map(o=>{const st=[];for(const k in o.stats||{}){const i=SK.indexOf(k);if(i>=0&&o.stats[k])st.push(i,o.stats[k])}return[o.name,o.level,o.da,o.dc,o.element||"",st,o.damage?o.damage[0]:0,o.damage?o.damage[1]:0,o.type||"",o.cos?1:0]})}
-async function loadData(base){const g=async u=>{const r=await fetch(base+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+async function loadData(base){const g=async u=>{const r=await fetch(base+u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
  const [meta,cls,...sl]=await Promise.all([g("data/meta.json"),g("data/classes.json"),...Object.values(SLOTF).map(f=>g("data/"+f+".json"))]);
  Object.keys(SLOTF).forEach((c,i)=>{DB[c]=rowsFromItems(sl[i])});for(const n in cls)CLS[n]=C(cls[n]);return meta}
 const CK=()=>["Custom",...Object.keys(CLS).filter(k=>k!="Custom").sort((a,b)=>(a=="|")-(b=="|")||a.localeCompare(b,undefined,{sensitivity:"base"}))];
