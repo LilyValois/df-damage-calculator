@@ -33,8 +33,11 @@ const CLS={"Custom":C({crit:0,mpm:0})};
 const SLOTF={Weapons:"weapons",Capes:"capes",Rings:"rings",Helms:"helms",Necklaces:"necklaces",Trinkets:"trinkets",Belts:"belts",Bracers:"bracers"};
 function rowsFromItems(a){return a.map(o=>{const st=[];for(const k in o.stats||{}){const i=SK.indexOf(k);if(i>=0&&o.stats[k])st.push(i,o.stats[k])}return[o.name,o.level,o.da,o.dc,o.element||"",st,o.damage?o.damage[0]:0,o.damage?o.damage[1]:0,o.type||"",o.cos?1:0]})}
 async function loadData(base){const g=async u=>{const r=await fetch(base+u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
- const [meta,cls,...sl]=await Promise.all([g("data/meta.json"),g("data/classes.json"),...Object.values(SLOTF).map(f=>g("data/"+f+".json"))]);
- Object.keys(SLOTF).forEach((c,i)=>{DB[c]=rowsFromItems(sl[i])});for(const n in cls)CLS[n]=C(cls[n]);return meta}
+ const meta=await g("data/meta.json"),oth=Object.keys(SLOTF).filter(c=>c!="Weapons"),wf=(meta.weapons||[]).map(n=>"data/weapons/"+n+".json");
+ if(!wf.length)wf.push("data/weapons.json");
+ const [cls,...sl]=await Promise.all([g("data/classes.json"),...oth.map(c=>g("data/"+SLOTF[c]+".json")),...wf.map(g)]);
+ oth.forEach((c,i)=>{DB[c]=rowsFromItems(sl[i])});DB.Weapons=rowsFromItems(sl.slice(oth.length).flat());
+ for(const n in cls)CLS[n]=C(cls[n]);return meta}
 const CK=()=>["Custom",...Object.keys(CLS).filter(k=>k!="Custom").sort((a,b)=>(a=="|")-(b=="|")||a.localeCompare(b,undefined,{sensitivity:"base"}))];
 const RN=(()=>{const m={};SK.forEach((s,i)=>{if(i>=15&&s!="???")m[s.toLowerCase()]=i});m.immob=16;return m})();
 function parseRes(t){const v={},ok=[],bad=[];String(t||"").split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^(.*?)[\s:=]*([+-]?\d+(?:\.\d+)?)$/),k=m?RN[m[1].trim().toLowerCase()]:undefined;if(k===undefined){bad.push(s);return}v[k]=(v[k]||0)+ +m[2];ok.push(SK[k]+" "+m[2])});return{v,ok,bad}}

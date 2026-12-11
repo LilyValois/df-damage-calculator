@@ -15,7 +15,7 @@ This project's code, tools and documentation are released under the MIT licence 
 ## How it is organised
 - `index.html` is the calculator. It loads everything in `data/` when it opens.
 - `css/` holds the look: `theme.css` (shared by the calculator and the editor), `calculator.css` and `editor.css`.
-- `data/` holds the items (one file per slot), `classes.json` and `meta.json`. See `data/FORMAT.md`.
+- `data/` holds the items (one file per slot, with weapons split by type in `data/weapons/`), `classes.json` and `meta.json`. See `data/FORMAT.md`.
 - `tools/editor.html` is the editor for adding or fixing items and classes. See `MAINTAINING.md`.
 
 The calculator only works from the live site. Opening `index.html` by double-clicking it will not load the data, because browsers block local files from doing that.
