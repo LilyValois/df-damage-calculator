@@ -27,7 +27,9 @@
 <div><label>Damage low (weapons)</label><input id="lo" type="number"></div>
 <div><label>Damage high (weapons)</label><input id="hi" type="number"></div>
 <div class="w"><label>Stats line, as the game shows it</label><textarea id="sl" rows="2" placeholder="Block +6, Dodge +6, Parry +6, Crit +15, Magic Def +6, STR +24, Bonus +15"></textarea></div>
+<div class="w sg" id="sbox"></div>
 <div class="w"><label>Resists line</label><textarea id="rl" rows="1" placeholder="All +10, Health -20, Light +5"></textarea></div>
+<details class="w"><summary class="note">Resist boxes, one stat at a time</summary><div class="sg" id="rbox" style="margin-top:6px"></div></details>
 </div>
 <div id="msg" style="margin-top:8px"></div>
 <button id="save">Save item</button><button id="dup">Copy as new</button><button id="del">Delete item</button><button id="clr">Clear form</button>
@@ -64,18 +66,21 @@ const NM={};SK.forEach(s=>{if(s!="???")NM[s.toLowerCase()]=s});Object.assign(NM,
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function parse(txt,allowed){const o={},bad=[];String(txt||"").split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^(.*?)[\s:=]*([+-]?\d+(?:\.\d+)?)%?$/),k=m&&NM[m[1].trim().toLowerCase()];if(!k||(allowed&&!allowed.includes(k))){bad.push(s);return}o[k]=(o[k]||0)+ +m[2]});return{o,bad}}
 function line(o,keys){return keys.filter(k=>o[k]).map(k=>k+" "+(o[k]>0?"+":"")+o[k]).join(", ")}
+function mkBoxes(){[["sbox",SO],["rbox",RO]].forEach(([id,keys])=>{$(id).innerHTML=keys.map(k=>`<div><label>${k}</label><input type="number" step="any" data-k="${k}"></div>`).join("")})}
+function boxVals(id){const o={};$(id).querySelectorAll("input").forEach(i=>{if(i.value!=="")o[i.dataset.k]=+i.value});return o}
+function linesToBoxes(){const s=parse($("sl").value,SO).o,r=parse($("rl").value,RO).o;$("sbox").querySelectorAll("input").forEach(i=>i.value=s[i.dataset.k]??"");$("rbox").querySelectorAll("input").forEach(i=>i.value=r[i.dataset.k]??"")}
 function down(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;a.click()}
 let items=[],slot="weapons",cls={};
 /* ---- items ---- */
 $("slot").innerHTML=Object.keys(SLOTS).map(k=>`<option value="${k}">${SLOTS[k]}</option>`).join("");
 const key=o=>[o.name.toLowerCase(),o.level,o.da,o.dc,!!o.cos].join("|");
 function setItems(a,src){items=a;$("lmsg").innerHTML=`<span class="ok">${a.length} items loaded${src?" from "+src:""}.</span>`;list()}
-async function openSlot(){slot=$("slot").value;items=[];list();$("lmsg").textContent="Looking for ../data/"+slot+".json ...";try{const r=await fetch("../data/"+slot+".json");if(!r.ok)throw 0;setItems(await r.json(),"the site")}catch(e){$("lmsg").innerHTML='<span class="bad">Could not open it automatically (normal when this page is a local file). Choose the file above.</span>'}}
+async function openSlot(){slot=$("slot").value;items=[];list();$("lmsg").textContent="Looking for ../data/"+slot+".json ...";try{const r=await fetch("../data/"+slot+".json",{cache:"no-cache"});if(!r.ok)throw 0;setItems(await r.json(),"the site")}catch(e){$("lmsg").innerHTML='<span class="bad">Could not open it automatically (normal when this page is a local file). Choose the file above.</span>'}}
 $("slot").onchange=openSlot;
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setItems(JSON.parse(await f.text()),f.name)}catch(x){$("lmsg").innerHTML='<span class="bad">That file is not valid JSON.</span>'}};
 function list(){const q=$("q").value.toLowerCase();$("list").innerHTML=items.map((o,i)=>[o,i]).filter(([o])=>o.name.toLowerCase().includes(q)).slice(0,80).map(([o,i])=>`<div data-i="${i}">${esc(o.name)} <span class="note">Lv ${o.level}, DA ${o.da}, DC ${o.dc}</span></div>`).join("")||'<div class="note">No items shown.</div>'}
 $("q").oninput=list;
-$("list").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=items[+d.dataset.i];$("n").value=o.name;$("l").value=o.level;$("t").value=o.type||"";$("cos").checked=!!o.cos;$("d").value=o.da;$("c").value=o.dc;$("e").value=o.element||"";$("lo").value=o.damage?o.damage[0]:"";$("hi").value=o.damage?o.damage[1]:"";$("sl").value=line(o.stats||{},SO);$("rl").value=line(o.stats||{},RO);prev()};
+$("list").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=items[+d.dataset.i];$("n").value=o.name;$("l").value=o.level;$("t").value=o.type||"";$("cos").checked=!!o.cos;$("d").value=o.da;$("c").value=o.dc;$("e").value=o.element||"";$("lo").value=o.damage?o.damage[0]:"";$("hi").value=o.damage?o.damage[1]:"";$("sl").value=line(o.stats||{},SO);$("rl").value=line(o.stats||{},RO);linesToBoxes();prev()};
 function read(){const errs=[],name=$("n").value.trim(),level=+$("l").value,da=+$("d").value,dc=+$("c").value,s=parse($("sl").value,SO),r=parse($("rl").value,RO);
  if(!name)errs.push("Name is required.");if(!(level>=0&&level<=90))errs.push("Level must be 0 to 90.");
  s.bad.forEach(x=>errs.push("Stats line not understood: "+x));r.bad.forEach(x=>errs.push("Resists line not understood: "+x));
@@ -85,11 +90,12 @@ function read(){const errs=[],name=$("n").value.trim(),level=+$("l").value,da=+$
 function prev(){const{o,errs}=read();$("msg").innerHTML=errs.map(e=>`<div class="bad">${esc(e)}</div>`).join("");
  const dup=items.find(x=>key(x)==key(o)),st=o.stats;
  $("prev").innerHTML=`<div class="ic"><div class="in">${esc(o.name||"(no name)")}</div><div class="it">${esc(o.type||SLOTS[slot])}, Lvl ${esc(o.level||"?")}${o.da==1?" · DA":""}${o.dc==1?" · DC":""}${o.da==2?" · DA or NDA":""}${o.dc==2?" · DC or NDC":""}${o.cos?" · Cosmetic":""}</div>${o.damage&&!o.cos?`<div><b>Damage:</b> ${o.damage[0]}-${o.damage[1]} ${esc(o.element||"")}</div>`:""}${line(st,SO)?`<div><b>Stats:</b> ${esc(line(st,SO))}</div>`:""}${line(st,RO)?`<div><b>Resists:</b> ${esc(line(st,RO))}</div>`:""}</div>${dup?'<div class="note">An item with this name, level, DA and DC exists, so Save will replace it.</div>':""}`}
-["n","l","t","d","c","e","lo","hi","sl","rl","cos"].forEach(id=>$(id).oninput=prev);
+["n","l","t","d","c","e","lo","hi","sl","rl","cos"].forEach(id=>$(id).oninput=prev);["sl","rl"].forEach(id=>$(id).addEventListener("input",linesToBoxes));
+$("sbox").addEventListener("input",()=>{$("sl").value=line(boxVals("sbox"),SO);prev()});$("rbox").addEventListener("input",()=>{$("rl").value=line(boxVals("rbox"),RO);prev()});
 $("save").onclick=()=>{const{o,errs}=read();if(errs.length){prev();return}const i=items.findIndex(x=>key(x)==key(o));if(i>=0)items[i]=o;else items.push(o);items.sort((a,b)=>a.name.toLowerCase().localeCompare(b.name.toLowerCase())||a.level-b.level||a.da-b.da||a.dc-b.dc);list();$("lmsg").innerHTML=`<span class="ok">Saved "${esc(o.name)}" (not yet downloaded). ${items.length} items.</span>`};
 $("dup").onclick=()=>{$("n").focus();$("lmsg").innerHTML='<span class="ok">Change the name and level, then Save item.</span>'};
 $("del").onclick=()=>{const{o}=read(),i=items.findIndex(x=>key(x)==key(o));if(i<0){$("lmsg").innerHTML='<span class="bad">No saved item matches this name, level, DA and DC.</span>';return}items.splice(i,1);list();$("lmsg").innerHTML=`<span class="ok">Deleted. ${items.length} items.</span>`};
-$("clr").onclick=()=>{["n","l","t","e","lo","hi","sl","rl"].forEach(id=>$(id).value="");$("cos").checked=false;$("d").value=0;$("c").value=0;prev()};
+$("clr").onclick=()=>{["n","l","t","e","lo","hi","sl","rl"].forEach(id=>$(id).value="");$("cos").checked=false;$("d").value=0;$("c").value=0;linesToBoxes();prev()};
 $("dl").onclick=()=>{if(!items.length){$("dlm").textContent="Open a slot file first.";return}down(slot+".json","[\n"+items.map(o=>JSON.stringify(o)).join(",\n")+"\n]\n");$("dlm").textContent="Downloaded "+slot+".json. Upload it to the data folder on GitHub."};
 $("dm").onclick=()=>{down("meta.json",JSON.stringify({updated:new Date().toISOString().slice(0,10),format:1})+"\n")};
 /* ---- classes ---- */
@@ -103,6 +109,6 @@ $("csave").onclick=()=>{const n=$("cn").value.trim(),r=parse($("cr").value,RO),e
 $("cdel").onclick=()=>{const n=$("cn").value.trim();if(cls[n]){delete cls[n];clist();$("cmsg").innerHTML='<span class="ok">Deleted.</span>'}};
 $("cdl").onclick=()=>{const k=Object.keys(cls).sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));down("classes.json","{\n"+k.map(n=>JSON.stringify(n)+": "+JSON.stringify(cls[n])).join(",\n")+"\n}\n")};
 $("tI").onclick=()=>{$("pI").hidden=false;$("pC").hidden=true;$("tI").className="on";$("tC").className=""};
-$("tC").onclick=async()=>{$("pI").hidden=true;$("pC").hidden=false;$("tC").className="on";$("tI").className="";if(!Object.keys(cls).length){try{const r=await fetch("../data/classes.json");if(!r.ok)throw 0;cload(await r.json(),"the site")}catch(e){clist()}}};
-openSlot();prev();
+$("tC").onclick=async()=>{$("pI").hidden=true;$("pC").hidden=false;$("tC").className="on";$("tI").className="";if(!Object.keys(cls).length){try{const r=await fetch("../data/classes.json",{cache:"no-cache"});if(!r.ok)throw 0;cload(await r.json(),"the site")}catch(e){clist()}}};
+mkBoxes();openSlot();prev();
 </script></main></body></html>
