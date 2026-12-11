@@ -1,4 +1,5 @@
 [
+{"name":"|","level":1,"da":0,"dc":1,"type":"Scythe","element":"???","damage":[25,50],"stats":{"Crit":5,"Bonus":30}},
 {"name":"13th 13th Scythe","level":30,"da":0,"dc":1,"type":"Scythe","element":"Evil","damage":[48,64],"stats":{"STR":4,"DEX":4,"INT":4,"CHA":2,"END":3,"WIS":4,"Crit":4,"Bonus":3,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Parry":1,"Immobility":1,"Health":-1,"Fire":4,"Ice":4,"Light":4}},
 {"name":"13th Dagger","level":10,"da":0,"dc":0,"type":"Dagger","element":"Darkness","damage":[26,30],"stats":{"Crit":1,"Darkness":5}},
 {"name":"13th Dagger","level":27,"da":0,"dc":0,"type":"Dagger","element":"Darkness","damage":[42,52],"stats":{"Crit":4,"Darkness":5}},
@@ -1635,8 +1636,8 @@
 {"name":"Corrupt Skullstaff of Doom","level":66,"da":1,"dc":0,"type":"Staff","element":"Darkness","damage":[76,108],"stats":{"INT":12,"CHA":-5,"LUK":-12,"END":4,"WIS":4,"Crit":10,"Bonus":7,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Block":2,"Parry":2,"Dodge":2}},
 {"name":"Corrupt Twin Blades of Doom","level":66,"da":1,"dc":0,"type":"Dagger","element":"Darkness","damage":[76,108],"stats":{"DEX":12,"CHA":-5,"LUK":-12,"END":4,"WIS":4,"Crit":10,"Bonus":7,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Block":2,"Parry":2,"Dodge":2}},
 {"name":"Corruption","level":33,"da":1,"dc":0,"type":"Dagger","element":"Poison","damage":[42,68],"stats":{"Crit":3,"Bonus":3,"Melee Def":2}},
-{"name":"Corsair&rsquo;s Curse","level":16,"da":0,"dc":0,"type":"Sword","element":"Metal","damage":[30,44],"stats":{"STR":1,"Crit":2,"Dodge":1}},
 {"name":"Corsair's Rapier","level":27,"da":0,"dc":0,"type":"Sword","element":"Metal","damage":[40,52],"stats":{"Crit":2}},
+{"name":"Corsair&rsquo;s Curse","level":16,"da":0,"dc":0,"type":"Sword","element":"Metal","damage":[30,44],"stats":{"STR":1,"Crit":2,"Dodge":1}},
 {"name":"Cracked Dagger","level":7,"da":0,"dc":0,"type":"Dagger","element":"Nature","damage":[16,28],"stats":{}},
 {"name":"Crackled Light","level":15,"da":1,"dc":0,"type":"Sword","element":"Energy","damage":[30,46],"stats":{"STR":2,"Crit":2,"Bonus":2,"Energy":2}},
 {"name":"Crafty Man's Screwdriver","level":26,"da":0,"dc":0,"type":"Wand","element":"Silver","damage":[42,48],"stats":{"INT":2,"END":2,"Crit":1}},
@@ -6968,6 +6969,7 @@
 {"name":"Necromancer Staff","level":80,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[80,96],"stats":{"STR":13,"DEX":13,"INT":13,"END":10,"WIS":10,"Crit":9,"Bonus":10,"Melee Def":6,"Pierce Def":6,"Magic Def":6,"Block":2,"Dodge":3,"Health":-6,"Darkness":9,"Light":9}},
 {"name":"Necrostaff","level":1,"da":0,"dc":0,"type":"Staff","element":"Darkness","damage":[5,15],"stats":{"Bonus":1}},
 {"name":"Necrostaff","level":1,"da":0,"dc":0,"type":"Sword","element":"Darkness","damage":[1,10],"stats":{}},
+{"name":"Necrotic Blade of Doom","level":90,"da":0,"dc":1,"type":"Weapon","element":"Darkness","damage":[97,109],"stats":{"STR":33,"DEX":33,"INT":33,"CHA":-13,"LUK":-13,"END":13,"WIS":13,"Crit":26,"Bonus":13,"Melee Def":6,"Pierce Def":6,"Magic Def":6,"Block":13,"Parry":13,"Dodge":13,"All":10,"Health":-13}},
 {"name":"Necrotic Sword of Doom","level":1,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[1,19],"stats":{"All":1}},
 {"name":"Necrotic Sword of Doom","level":10,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[28,36],"stats":{"STR":1,"DEX":1,"INT":1,"Crit":1,"All":2,"Darkness":3}},
 {"name":"Necrotic Sword of Doom","level":20,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[35,55],"stats":{"STR":1,"DEX":1,"INT":1,"END":1,"WIS":1,"Crit":2,"Bonus":1,"All":3,"Darkness":3}},
@@ -11599,6 +11601,5 @@
 {"name":"Zurvana's Wrath","level":17,"da":0,"dc":1,"type":"Sword","element":"Silver","damage":[30,44],"stats":{"END":3,"Crit":3,"Bonus":2,"Fire":1,"Ice":1}},
 {"name":"Zurvana's Wrath","level":37,"da":0,"dc":1,"type":"Sword","element":"Silver","damage":[55,69],"stats":{"END":5,"WIS":3,"Crit":3,"Bonus":2,"Fire":5,"Ice":5}},
 {"name":"Zurvana's Wrath","level":57,"da":0,"dc":1,"type":"Sword","element":"Silver","damage":[68,86],"stats":{"STR":5,"END":8,"WIS":8,"Crit":6,"Bonus":5,"Fire":8,"Ice":8}},
-{"name":"Zurvana's Wrath","level":67,"da":0,"dc":1,"type":"Sword","element":"Silver","damage":[77,89],"stats":{"STR":10,"END":9,"WIS":9,"Crit":9,"Bonus":9,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Block":3,"Parry":3,"Dodge":3,"Health":-2,"Fire":12,"Ice":12,"Poison":9}},
-{"name":"|","level":1,"da":0,"dc":1,"type":"Scythe","element":"???","damage":[25,50],"stats":{"Crit":5,"Bonus":30}}
+{"name":"Zurvana's Wrath","level":67,"da":0,"dc":1,"type":"Sword","element":"Silver","damage":[77,89],"stats":{"STR":10,"END":9,"WIS":9,"Crit":9,"Bonus":9,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Block":3,"Parry":3,"Dodge":3,"Health":-2,"Fire":12,"Ice":12,"Poison":9}}
 ]
