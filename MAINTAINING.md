@@ -13,7 +13,7 @@
 3. Type the item as the game's Item Details window shows it: name, level, item type, DA/DC, and for weapons the element and damage range. Type the Stats line and the Resists line the way the game writes them (for example `Block +6, Crit +15, STR +24`). The small boxes under each line show the same numbers one stat at a time. You can paste a whole line into the big box and the small boxes fill in, or change a single stat in its box and the line updates.
    For a cosmetic item (the game's Cos tag), tick **Cosmetic**. It does not need damage or stats.
 4. Check the preview card against the game. Red messages say what could not be understood.
-5. Click **Save item**. Repeat for other items.
+5. Click **Save item**. Repeat for other items. Saved items stay in the editor until you download the file, so you can add several in one go and commit them together. Switching to another slot keeps your unsaved items, the slot is marked "(unsaved changes)", and the browser warns you if you try to close the page before downloading.
 6. Click **Download this slot file**, then click **Download meta.json**. It sets the "Database updated" date shown on the page to today.
 7. In the repository, open the `data` folder, choose **Add file > Upload files**, drop in the downloaded file(s) with the same names, and **Commit changes**. The live site updates within a minute or two.
 
