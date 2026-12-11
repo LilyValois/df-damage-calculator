@@ -1,6 +1,6 @@
 # Data format
 
-Items are in one file per slot (`weapons.json`, `helms.json`, `capes.json`, `necklaces.json`, `belts.json`, `rings.json`, `trinkets.json`, `bracers.json`). Each file is a list with one item per line:
+Items are in one file per slot: `helms.json`, `capes.json`, `necklaces.json`, `belts.json`, `rings.json`, `trinkets.json` and `bracers.json`. Weapons are split by type into the `weapons` folder (`weapons/scythe.json`, `dagger.json`, `staff.json`, `sword.json`, `axe.json`, `mace.json`, `wand.json`, and `other.json` for weapons that fit no single type). Each file is a list with one item per line:
 
     {"name":"Exalted Apotheosis","level":90,"da":0,"dc":1,"type":"Scythe","element":"Good / Evil","damage":[94,106],"stats":{"Block":6,"Crit":15,"STR":24,"All":10,"Health":-20}}
 
@@ -20,4 +20,4 @@ Items are in one file per slot (`weapons.json`, `helms.json`, `capes.json`, `nec
 - `pas`: "" none, "C" Paranoia (Crit stacks), "R" Focus (crit modifier stacks).
 - The Custom class is built into the page and is not listed here.
 
-`meta.json`: `{"updated":"2026-12-11","format":1}`. The date (year-month-day) is shown under the page title as, for example, "11 Dec 2026". An optional `"note"` text can be added and is shown after the date. The editor's "Download meta.json" button writes today's date.
+`meta.json`: `{"updated":"2026-12-12","weapons":["axe","dagger","mace","other","scythe","staff","sword","wand"],"format":1}`. `updated` (year-month-day) is shown under the page title as, for example, "12 Dec 2026". `weapons` lists the weapon files in `data/weapons`; the page loads exactly these, so a new weapon type needs both a new file and an entry here. An optional `"note"` text is shown after the date. The editor's "Download meta.json" button keeps these fields and sets `updated` to today.
