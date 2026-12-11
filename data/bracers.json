@@ -1,0 +1,18 @@
+[
+{"name":"Azaveyran Farewell I","level":30,"da":1,"dc":2,"type":"Bracer","element":"Fear","stats":{"LUK":2}},
+{"name":"Azaveyran Farewell II","level":60,"da":1,"dc":2,"type":"Bracer","element":"Fear","stats":{"LUK":5}},
+{"name":"Azaveyran Farewell III","level":90,"da":1,"dc":2,"type":"Bracer","element":"Fear","stats":{"LUK":7}},
+{"name":"Corrupted Doom Cassette","level":1,"da":0,"dc":1,"type":"Artifact","element":"Evil","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Draconic Glowtooth","level":1,"da":0,"dc":1,"type":"Artifact","element":"Light","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Epocharina","level":1,"da":0,"dc":1,"type":"Artifact","element":"Stone","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Eternal Locket","level":1,"da":0,"dc":1,"type":"Artifact","element":"Fear","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Falwynn's Disguise Kit","level":30,"da":0,"dc":0,"type":"Bracer","element":"Nature","stats":{"CHA":2}},
+{"name":"Falwynn's Lucky Rock","level":30,"da":0,"dc":0,"type":"Bracer","element":"Nature","stats":{"LUK":2}},
+{"name":"Falwynn's Moon Charm","level":30,"da":0,"dc":0,"type":"Bracer","element":"Nature","stats":{"WIS":2}},
+{"name":"Falwynn's Snackpack","level":30,"da":0,"dc":0,"type":"Bracer","element":"Nature","stats":{"END":2}},
+{"name":"Hero's Armband","level":85,"da":1,"dc":0,"type":"Bracer","element":"Good","stats":{"STR":2,"DEX":2,"INT":2,"LUK":1}},
+{"name":"Legion Bracer","level":1,"da":0,"dc":1,"type":"Bracer","element":"Evil","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Shadowheart Bracer","level":1,"da":0,"dc":0,"type":"Artifact","element":"Darkness","stats":{"CHA":1,"LUK":1,"END":1,"WIS":1}},
+{"name":"The Eraglass","level":1,"da":0,"dc":1,"type":"Artifact","element":"Evil","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}},
+{"name":"Timeless Lightsticks","level":1,"da":0,"dc":1,"type":"Artifact","element":"Light","stats":{"STR":1,"DEX":1,"INT":1,"CHA":1,"LUK":1,"END":1,"WIS":1,"Crit":5,"Bonus":5,"All":1}}
+]
