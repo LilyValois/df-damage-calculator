@@ -1,1 +1,5 @@
-
+[
+{"name":"Advanced CorDemi Codex","level":10,"da":0,"dc":2,"type":"Key, Sword, Dagger, Staff","element":"Metal","damage":[25,40],"stats":{"Crit":2}},
+{"name":"Basic CorDemi Codex","level":1,"da":0,"dc":2,"type":"Key, Sword, Dagger, Staff","element":"Metal","damage":[11,15],"stats":{"Crit":1}},
+{"name":"Master CorDemi Codex","level":20,"da":0,"dc":2,"type":"Key, Sword, Dagger, Staff","element":"Metal","damage":[35,51],"stats":{"Crit":3}}
+]
