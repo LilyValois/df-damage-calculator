@@ -1,4 +1,5 @@
 [
+{"name":"|","level":1,"da":0,"dc":1,"type":"Scythe","element":"???","damage":[25,50],"stats":{"Crit":5,"Bonus":30}},
 {"name":"13th 13th Scythe","level":30,"da":0,"dc":1,"type":"Scythe","element":"Evil","damage":[48,64],"stats":{"STR":4,"DEX":4,"INT":4,"CHA":2,"END":3,"WIS":4,"Crit":4,"Bonus":3,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Parry":1,"Immobility":1,"Health":-1,"Fire":4,"Ice":4,"Light":4}},
 {"name":"Abyssal Elf Scepter I","level":30,"da":0,"dc":2,"type":"Scythe","element":"Water","damage":[30,70],"stats":{"STR":4,"DEX":4,"INT":4,"CHA":4,"END":4,"Crit":3,"Bonus":3,"Melee Def":2,"Pierce Def":2,"Magic Def":2,"Darkness":5,"Light":5,"Water":5}},
 {"name":"Abyssal Elf Scepter II","level":40,"da":0,"dc":2,"type":"Scythe","element":"Water","damage":[39,79],"stats":{"STR":5,"DEX":5,"INT":5,"CHA":4,"END":4,"Crit":5,"Bonus":5,"Melee Def":3,"Pierce Def":3,"Magic Def":3,"Block":1,"Parry":1,"Dodge":1,"Darkness":6,"Light":6,"Water":6}},
@@ -1812,6 +1813,7 @@
 {"name":"Necromancer Staff","level":75,"da":0,"dc":0,"type":"Scythe","element":"Darkness","damage":[76,90],"stats":{"STR":8,"DEX":8,"INT":8,"END":6,"WIS":6,"Crit":8,"Bonus":6,"Melee Def":5,"Pierce Def":5,"Magic Def":5,"Block":1,"Dodge":2,"Health":-3,"Darkness":7,"Light":7}},
 {"name":"Necromancer Staff","level":76,"da":0,"dc":1,"type":"Scythe","element":"Darkness","damage":[80,96],"stats":{"STR":13,"DEX":13,"INT":13,"END":10,"WIS":10,"Crit":9,"Bonus":10,"Melee Def":6,"Pierce Def":6,"Magic Def":6,"Block":2,"Dodge":3,"Health":-6,"Darkness":9,"Light":9}},
 {"name":"Necromancer Staff","level":80,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[80,96],"stats":{"STR":13,"DEX":13,"INT":13,"END":10,"WIS":10,"Crit":9,"Bonus":10,"Melee Def":6,"Pierce Def":6,"Magic Def":6,"Block":2,"Dodge":3,"Health":-6,"Darkness":9,"Light":9}},
+{"name":"Necrotic Blade of Doom","level":90,"da":0,"dc":1,"type":"Scythe","element":"Darkness","damage":[97,109],"stats":{"STR":33,"DEX":33,"INT":33,"CHA":-13,"LUK":-13,"END":13,"WIS":13,"Crit":26,"Bonus":13,"Melee Def":6,"Pierce Def":6,"Magic Def":6,"Block":13,"Parry":13,"Dodge":13,"All":10,"Health":-13}},
 {"name":"Necrotic Sword of Doom","level":1,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[1,19],"stats":{"All":1}},
 {"name":"Necrotic Sword of Doom","level":10,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[28,36],"stats":{"STR":1,"DEX":1,"INT":1,"Crit":1,"All":2,"Darkness":3}},
 {"name":"Necrotic Sword of Doom","level":20,"da":1,"dc":0,"type":"Scythe","element":"Darkness","damage":[35,55],"stats":{"STR":1,"DEX":1,"INT":1,"END":1,"WIS":1,"Crit":2,"Bonus":1,"All":3,"Darkness":3}},
@@ -3025,6 +3027,5 @@
 {"name":"Zorbak's Staff","level":60,"da":1,"dc":0,"type":"Scythe","element":"Ebil","damage":[68,82],"stats":{"STR":8,"DEX":8,"INT":8,"CHA":4,"END":6,"WIS":6,"Crit":7,"Bonus":7,"Block":8,"Parry":8,"Dodge":8,"Mana":-3,"Good":5,"Light":8}},
 {"name":"Zorbak's Staff","level":70,"da":1,"dc":0,"type":"Scythe","element":"Ebil","damage":[74,90],"stats":{"STR":10,"DEX":10,"INT":10,"CHA":6,"END":6,"WIS":6,"Crit":9,"Bonus":9,"Block":10,"Dodge":10,"Mana":-5,"Good":6,"Light":8,"Water":5}},
 {"name":"Zorbak's Staff","level":80,"da":1,"dc":0,"type":"Scythe","element":"Ebil","damage":[74,102],"stats":{"STR":13,"DEX":13,"INT":13,"CHA":8,"END":6,"WIS":6,"Crit":10,"Bonus":10,"Block":11,"Parry":11,"Dodge":11,"Mana":-7,"Good":9,"Light":11,"Water":6}},
-{"name":"Zorbak's True Staff","level":1,"da":0,"dc":1,"cos":true,"type":"Scythe","element":"Ebil","damage":[0,0],"stats":{}},
-{"name":"|","level":1,"da":0,"dc":1,"type":"Scythe","element":"???","damage":[25,50],"stats":{"Crit":5,"Bonus":30}}
+{"name":"Zorbak's True Staff","level":1,"da":0,"dc":1,"cos":true,"type":"Scythe","element":"Ebil","damage":[0,0],"stats":{}}
 ]
