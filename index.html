@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DragonFable Damage Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/theme.css?v=1">
+<link rel="stylesheet" href="css/calculator.css?v=1">
+</head><body><main>
+<div class="top"><div><h1>DragonFable Damage Calculator</h1><div class="note" style="margin:2px 0 0">Fan-made with the assistance of Claude AI. Port of the DF Calculator <a href="https://docs.google.com/spreadsheets/d/1if9TJWmXjs6egsKT501_j5PBmsoclO6tm1f6-XxeO0s/edit?gid=1279638737#gid=1279638737" target="_blank" rel="noopener noreferrer">Sheet</a> by Solanaceae. Not affiliated with Artix Entertainment. Item names match by prefix. Leave Level blank for the highest; tick DA / DC for those versions.</div><div class="note" id="dbver" style="margin:2px 0 0"></div></div>
+<div class="tabs" id="tabs"></div></div>
+<div class="grid">
+<section class="card"><h2>Character</h2><div class="f" id="chr"></div></section>
+<section class="card"><h2>Trained stats<button type="button" class="q" data-n="trn">?</button></h2><div id="base"></div></section>
+<section class="card"><h2>Flat bonuses</h2><div class="f" id="flat"></div><p class="note">Extra bonuses on top of your class and equipment. Leave at 0 unless you have a special case.</p></section>
+<section class="card wide"><h2>Equipment<button type="button" data-clreq="1" style="float:right;padding:3px 14px">Clear all</button></h2><div class="sc"><table class="eq"><thead><tr><th>Slot</th><th>Name</th><th>Level<button type="button" class="q" data-n="eqL">?</button></th><th>DA<button type="button" class="q" data-n="eqD">?</button></th><th>DC<button type="button" class="q" data-n="eqC">?</button></th><th>Notes</th></tr></thead><tbody id="eq"></tbody></table></div><div class="ig" id="cards"></div></section>
+<section class="card wide"><h2>Totals</h2><div class="tgl"><label><input type="checkbox" data-p="simple" id="simple" checked> Simple stats info</label></div><div id="tot"></div></section>
+<section class="card"><h2>Battle Modifiers<button type="button" class="q" data-n="sbx">?</button></h2><div class="f" id="sbx"></div></section>
+<section class="card"><h2>Attack Properties</h2><div class="f" id="atk"></div></section>
+<section class="card wide"><h2>Results</h2><div id="out"></div></section>
+<section class="card wide"><h2>Rotation / abilities</h2><div class="sc"><table id="abt"></table></div><p class="note"><button id="addab">+ Add ability</button> &nbsp;DPT = total damage ÷ number of <b>named</b> abilities, same as the sheet. “+Damage” and “Passive 2” both multiply the hit; the sheet tabs use one or the other.</p><div class="sc" style="margin-top:10px"><table id="abr"></table></div></section>
+</div><p class="foot">Original <a href="https://docs.google.com/spreadsheets/d/1if9TJWmXjs6egsKT501_j5PBmsoclO6tm1f6-XxeO0s/edit?gid=1279638737#gid=1279638737" target="_blank" rel="noopener noreferrer">sheet</a> by Solanaceae. Fan-made, not affiliated with Artix Entertainment.</p></main>
+<script>
+const DB={};
+const SK=["STR","DEX","INT","CHA","LUK","END","WIS","Crit","Bonus","Melee Def","Pierce Def","Magic Def","Block","Parry","Dodge","All","Immobility","Health","Mana","Shrink","???","Bacon","Darkness","Disease","Energy","Evil","Fear","Fire","Good","Ice","Light","Metal","Nature","None","Poison","Silver","Stone","Water","Wind"];
+const CATS=["Weapons","Capes","Rings","Helms","Necklaces","Trinkets","Belts","Bracers"];
+const SLOTS=[["Weapons","Weapon"],["Helms","Helm"],["Capes","Cape/Wings"],["Necklaces","Necklace"],["Belts","Belt"],["Rings","Ring"],["Trinkets","Trinket"],["Bracers","Bracer"]];
+const BL=["STR","DEX","INT","CHA","LUK","END","WIS","Crit","Bonus","Melee","Pierce","Magic","Block","Parry","Dodge","All","Immobility","Health","Mana","Shrink"];
+const TL={13:"+Crit",14:"Boost",15:"Res+All",16:"+Damage",17:"+Noncrit DMG",18:"+Crit DMG",19:"+Base DMG",20:"Stat DMG DoT?",21:"+Noncrit DR",22:"+DoT DR",23:"+Crit DR",24:"Hits",25:"DMG %/Hit",26:"DoT DMG %"};
+const AR={13:"+Crit",14:"Boost",15:"Res+All",16:"+Damage",17:"+Noncrit DMG",18:"+Crit DMG",19:"+Base DMG",20:"Stat DMG DoT?",21:"+Noncrit DR",22:"+DoT DR",23:"+Crit DR",25:"Passive 2",26:"Hit DMG %",27:"DoT DMG %"};
+const NOTES={"sbx": "Don't write the %. For example, 30% Boost should be written as 30.", "t13": "Examples: Red Fruit, Ranger's Spotter Shot, Plushie Escherion.", "t14": "Examples: Mirror Eye Trinket, DragonFable Friends, enTropy's Blood Womb.", "t15": "Examples: Ice Scythe, Ranger's Armorslash, DeathKnight's Inspire Weakness.", "t16": "Examples: Racial specials like Escelense/DragonKnight, Ruby Spike, Pandora's Scythe.", "t17": "Examples: Light of Ebil Dread.", "t18": "Examples: Lucky Hammer, SWoT's Penumbra.", "t19": "Example: Technomancer's Mana Burst Grenades.", "t20": "Only applies to DoTs. If 1, adds contribution from Stat DMG to Wep DMG.", "t21": "Capped at 99 for monsters (90 for player)", "t22": "Capped at 99 for monsters (90 for player)", "t23": "Capped at 99 for monsters (90 for player)", "t25": "Don't write the %. For example, 200% damage per hit should be written as 200.", "f7": "Extra Crit on top of your class. Still subject to the 100 Crit cap.", "f8": "Default is 0 from equipped class.", "f9": "Extra avoidance on top of your class.", "f10": "Extra avoidance on top of your class.", "f11": "Extra avoidance on top of your class.", "f12": "Default is 0 from equipped class.", "f13": "Default is 0 from equipped class.", "f14": "Default is 0 from equipped class.", "trn": "Stat points are 5 per level after level 1, so 445 at level 90. Each stat is capped at 200. The Train by button cycles the step through 1, 10 and 100.", "main": "Damage skills are either locked to one damage type, so only one mainstat can boost them (Melee uses STR, Pierce uses DEX, Magic uses INT), or unlocked, in which case they use the highest of the three. If stats tie, the order is INT, then DEX, then STR.", "cres": "List resistances as a name and a value, separated by commas or new lines, such as Light 5, Darkness 10. All, Immobility, Health, Mana, Shrink and the elements are accepted.", "chb": "Base Dex (hit damage) modifier before your DEX and Boost. The usual base is 100.", "cdb": "Base DoT modifier before your DEX. The usual base is 100.", "cnc": "Base Non-Crit modifier before your stats and +Noncrit DMG. The usual base is 100.", "ccr": "Base Crit modifier before your stats, passives and +Crit DMG. The usual base is 175.", "f18": "Mana resistance does nothing in combat in the game right now, even though items list it.", "pasC": "Paranoia: each battle starts at 0 stacks and gains 5 stacks per class skill used, up to 25. Each stack gives +2 Crit, up to +50. Defaults to the maximum.", "pasR": "Focus: each battle starts at 0 stacks and gains stacks up to 5. Each stack gives +20% Crit Damage Multiplier, up to +100%. Defaults to the maximum.", "cls": "Sets the class base Crit, crit multiplier, avoidance, defenses and innate resists. Custom has every stat at 0 (apart from the standard 1.75 crit multiplier) for theorycrafting; add stats in the Flat bonuses box. Cryptic and Ranger also show their passive stacks.", "eqL": "If left blank, the highest-level version that matches all other criteria will be returned.", "eqD": "Tick for the DA version, untick for NDA. Items that are optionally DA (e.g. Ogorek's Treasure, which has DA + NDC and NDA + DC variants) match either way.", "eqC": "Tick for the DC version, untick for NDC. Items that are optionally DC (e.g. Ogorek's Treasure, which has DA + NDC and NDA + DC variants) match either way.", "a13": "Examples: Red Fruit, Ranger's Spotter Shot, Plushie Escherion.", "a14": "Examples: Mirror Eye Trinket, DragonFable Friends, enTropy's Blood Womb.", "a15": "Examples: Ice Scythe, Ranger's Armorslash, DeathKnight's Inspire Weakness.", "a16": "Examples: Racial specials like Escelense/DragonKnight, Ruby Spike, Pandora's Scythe.", "a17": "Examples: Light of Ebil Dread.", "a18": "Examples: Lucky Hammer, SWoT's Penumbra.", "a19": "Example: Technomancer's Mana Burst Grenades.", "a20": "Only applies to DoTs. If 1, adds contribution from Stat DMG to Wep DMG.", "a21": "Capped at 99 for monsters (90 for player)", "a22": "Capped at 99 for monsters (90 for player)", "a23": "Capped at 99 for monsters (90 for player)", "a25": "You can use this space for toggling class passives, like DeathKnight or Technomancer. Leave it blank if you don't know what it does."};
+const C=o=>({cm:1.75,crit:5,xc:0,mpm:5,bpd:[0,0,0],res:{},pas:"",...o});
+const CLS={"Custom":C({crit:0,mpm:0})};
+const SLOTF={Weapons:"weapons",Capes:"capes",Rings:"rings",Helms:"helms",Necklaces:"necklaces",Trinkets:"trinkets",Belts:"belts",Bracers:"bracers"};
+function rowsFromItems(a){return a.map(o=>{const st=[];for(const k in o.stats||{}){const i=SK.indexOf(k);if(i>=0&&o.stats[k])st.push(i,o.stats[k])}return[o.name,o.level,o.da,o.dc,o.element||"",st,o.damage?o.damage[0]:0,o.damage?o.damage[1]:0,o.type||"",o.cos?1:0]})}
+async function loadData(base){const g=async u=>{const r=await fetch(base+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+ const [meta,cls,...sl]=await Promise.all([g("data/meta.json"),g("data/classes.json"),...Object.values(SLOTF).map(f=>g("data/"+f+".json"))]);
+ Object.keys(SLOTF).forEach((c,i)=>{DB[c]=rowsFromItems(sl[i])});for(const n in cls)CLS[n]=C(cls[n]);return meta}
+const CK=()=>["Custom",...Object.keys(CLS).filter(k=>k!="Custom").sort((a,b)=>(a=="|")-(b=="|")||a.localeCompare(b,undefined,{sensitivity:"base"}))];
+const RN=(()=>{const m={};SK.forEach((s,i)=>{if(i>=15&&s!="???")m[s.toLowerCase()]=i});m.immob=16;return m})();
+function parseRes(t){const v={},ok=[],bad=[];String(t||"").split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^(.*?)[\s:=]*([+-]?\d+(?:\.\d+)?)$/),k=m?RN[m[1].trim().toLowerCase()]:undefined;if(k===undefined){bad.push(s);return}v[k]=(v[k]||0)+ +m[2];ok.push(SK[k]+" "+m[2])});return{v,ok,bad}}
+const n0=v=>+v||0,r0=x=>Math.sign(x)*Math.round(Math.abs(x)),mr=x=>r0(x*100)/100,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),tr=Math.trunc;
+function prep(){CATS.forEach(c=>DB[c].forEach(r=>r.push(r[0].toLowerCase())))}
+function resolve(ci,n,l,d,c){
+ n=String(n||"").trim();const z={st:SK.map(_=>0),lo:0,hi:0,el:""};if(!n)return{...z,none:1};
+ const q=n.toLowerCase(),cand=DB[SLOTS[ci][0]].filter(r=>r[10].startsWith(q));
+ if(!cand.length)return{...z,err:"No item starts with that name"};
+ const L=l===""||l==null?Math.max(...cand.map(r=>r[1])):Math.min(90,+l),lv=cand.filter(r=>r[1]==L);
+ if(!lv.length)return{...z,err:"No version at Level "+L};
+ const wd=d?1:0,wc=c?1:0,sc=r=>(r[2]==wd?0:r[2]==2?.5:1)+(r[3]==wc?0:r[3]==2?.5:1)+(r[9]?3:0),best=Math.min(...lv.map(sc)),m=lv.filter(r=>sc(r)==best);
+ const r=m[0],st=SK.map(_=>0);for(let i=0;i<r[5].length;i+=2)st[r[5][i]]=r[5][i+1];
+ return{st,lo:r[6],hi:r[7],el:r[4]||"",name:r[0],L,D:r[2],C:r[3],dup:m.length>1?m.length:0,fb:best-(r[9]?3:0)>=1,type:r[8]||"",cos:r[9]};
+}
+function compute(b){
+ const eq=b.eq.map((e,i)=>resolve(i,e.n,e.l,e.d,e.c)),sum=SK.map((_,k)=>eq.reduce((a,e)=>a+e.st[k],0));
+ const cuP=b.p.cust||{},isC=!CLS[b.p.cls]||b.p.cls==="Custom",pr=isC?parseRes(cuP.res):{v:{},ok:[],bad:[]};for(const k in pr.v)sum[k]+=pr.v[k];
+ const B=b.base.map((v,i)=>i<7?Math.min(n0(v),200):n0(v)),P=b.p,T=k=>n0(b.t[k]);
+ const tot={};["STR","DEX","INT","CHA","LUK","END","WIS"].forEach((s,i)=>tot[s]=B[i]+sum[i]);
+ const K=tot.STR,L=tot.DEX,M=tot.INT,N=tot.CHA,O=tot.LUK,Pe=tot.END,Q=tot.WIS;
+ const e={noncrit:K*3/2000,hit:L/4000,dot:Math.min(L/400,1),crit:M/1000,friend:tr(N/10),dragCD:-Math.min(tr(N/50),4),lukCrit:tr(O/10),mpm:tr(O/20),trinCD:-Math.min(tr(O/50),4),hp:Pe*5,immo:tr(Pe/5),mp:Q*5,health:-Math.min(tr(Q/20),20),bonus:tr(Q/10)};
+ const K_=CLS[P.cls]||CLS.Custom,cuv=isC?cuP:{},ncb=cuv.nc!==undefined&&cuv.nc!==""?+cuv.nc/100:1,hb=cuv.hb!==undefined&&cuv.hb!==""?+cuv.hb/100:1,db=cuv.db!==undefined&&cuv.db!==""?+cuv.db/100:1,crb=cuv.cr!==undefined&&cuv.cr!==""?+cuv.cr/100:K_.cm,pv=P.pas===undefined||P.pas===""?(K_.pas=="C"?25:5):+P.pas,Q16=crb+(K_.pas=="R"?0.2*Math.min(5,pv):0),Q17=K_.xc+(K_.pas=="C"?Math.min(50,2*pv):0);
+ const type=P.main=="STR"?"Melee":P.main=="DEX"?"Pierce":P.main=="INT"?"Magic":(M==Math.max(K,L,M)?"Magic":L==Math.max(K,L,M)?"Pierce":"Melee");
+ const Q18=type=="Magic"?M:type=="Pierce"?L:K,Q19=tr(Q18/10),sd=Math.ceil(3.125*Math.sqrt(Q18/2.5)-5);
+ const w=eq[0],P21=w.lo,Q21=w.hi,P22=P21+Q19,Q22=Q21+Q19;
+ const crit=Math.min(B[7]+sum[7]+K_.crit,100)+e.lukCrit+Q17+T(13);
+ const M28=cl(crit/200,0,1),M29=(ncb+e.noncrit+T(17)/100)*(100-Math.min(99,T(21)))/100,M30=(e.crit+Q16+T(18)/100)*(100-Math.min(99,T(23)))/100;
+ const M31=(1+T(14)/100)*(100-T(15))/100*(hb+e.hit)*(1+T(16)/100),M32=(db+e.dot)*(100-T(15))/100*(100-Math.min(99,T(22)))/100;
+ const hits=T(24),pct=T(25)/100,dp=T(26)/100,T19=T(19),T20=T(20);
+ const row=(base,lo,hi,rnd)=>{const f=rnd?r0:mr,dot=Math.floor(r0((lo==null?0:(lo+hi)/2+sd*T20)*dp)*M32);
+  const nc=f(base*pct*M29*M31),av=mr(base*pct*(M28*M30+(1-M28)*M29)*M31),cr=f(base*pct*M30*M31);
+  return{nc,av,cr,tnc:nc*hits+dot,tav:av*hits+dot,tcr:cr*hits+dot}};
+ const rMin=(()=>{const dot=Math.floor(r0((P21+sd*T20)*dp)*M32),base=P22+T19,nc=r0(base*pct*M29*M31),av=mr(base*pct*(M28*M30+(1-M28)*M29)*M31),cr=r0(base*pct*M30*M31);return{nc,av,cr,tnc:nc*hits+dot,tav:av*hits+dot,tcr:cr*hits+dot}})();
+ const rAvg=(()=>{const dot=Math.floor(r0(((P21+Q21)/2+sd*T20)*dp)*M32),base=(P22+Q22+2*T19)/2,nc=mr(base*pct*M29*M31),av=mr(base*pct*(M28*M30+(1-M28)*M29)*M31),cr=mr(base*pct*M30*M31);return{nc,av,cr,tnc:nc*hits+dot,tav:av*hits+dot,tcr:cr*hits+dot}})();
+ const rMax=(()=>{const dot=Math.floor(r0((Q21+sd*T20)*dp)*M32),base=Q22+T19,nc=r0(base*pct*M29*M31),av=mr(base*pct*(M28*M30+(1-M28)*M29)*M31),cr=r0(base*pct*M30*M31);return{nc,av,cr,tnc:nc*hits+dot,tav:av*hits+dot,tcr:cr*hits+dot}})();
+ let th=0,td=0,named=0;
+ const ab=b.ab.map(a=>{const A=k=>n0(a[k]);if(String(a.name||"").trim())named++;
+  const cc=cl((Math.min(B[7]+sum[7]+K_.crit,100)+e.lukCrit+Q17+A(13))/200,0,1);
+  const hit=mr((P22+Q22+2*A(19))/2*A(26)/100*(cc*(e.crit+Q16+A(18)/100)*(100-Math.min(99,A(23)))/100+(1-cc)*(ncb+e.noncrit+A(17)/100)*(100-Math.min(99,A(21)))/100)*(1+A(14)/100)*(100-A(15))/100*(hb+e.hit)*(1+(A(25)+A(16))/100));
+  const dot=Math.floor(r0(((P21+Q21)/2+sd*A(20))*A(27)/100)*(db+e.dot)*(100-A(15))/100)*(100-Math.min(99,A(22)))/100;
+  th+=hit;td+=dot;return{cc,hit,dot,avg:hit+dot}});
+ const D=(i,m,mn)=>Math.min(sum[i]+(i==19?B[19]:0),80);
+ const defs={Crit:crit,Bonus:B[8]+sum[8]+e.bonus};["Melee","Pierce","Magic","Block","Parry","Dodge"].forEach((s,i)=>defs[s]=B[9+i]+sum[9+i]+e.mpm+(i<3?K_.mpm:K_.bpd[i-3]));
+ defs.All=Math.min(B[15]+sum[15],80);defs.Immobility=B[16]+sum[16]+e.immo;defs.Health=B[17]+sum[17]+e.health;defs.Mana=Math.min(B[18]+sum[18],80);
+ const res={};for(let i=19;i<39;i++)res[SK[i]]=Math.min(sum[i]+(i==19?B[19]:0)+(K_.res[SK[i]]||0),80);
+ return{eq,tot,e,defs,res,type,ncb,hb,db,pr,cm:e.crit+Q16,bs:B.slice(0,7),sm:sum.slice(0,7),Q18,Q19,sd,P21,Q21,P22,Q22,el:w.el,M28,M29,M30,M31,M32,rMin,rAvg,rMax,ab,th,td,total:th+td,named,dpt:named?(th+td)/named:0,
+  hp:(Math.min(n0(P.lvl),90)*20+80)+e.hp,mp:(Math.min(n0(P.lvl),90)*5+95)+e.mp};
+}
+if(typeof document==="undefined"){module.exports={compute,prep,DB,CLS,C,rowsFromItems,loadData,SLOTF}}else{(async()=>{let meta;try{meta=await loadData("")}catch(e){document.body.insertAdjacentHTML("afterbegin",'<p class="bad" style="padding:16px">Could not load the item data ('+e.message+'). Open the live site address, not the file itself, because browsers block local files from loading data.</p>');return}
+prep();
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const q=k=>NOTES[k]?`<button type="button" class="q" data-n="${k}" title="${esc(NOTES[k])}">?</button>`:"";
+const fmt=x=>(+x).toLocaleString(undefined,{maximumFractionDigits:2});
+const blank=()=>({eq:Array.from({length:8},()=>({n:"",l:"",d:0,c:0})),base:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],t:{13:0,14:0,15:0,16:0,17:0,18:0,19:0,20:0,21:0,22:0,23:0,24:1,25:100,26:0},p:{lvl:90,cls:"Custom",main:"Highest"},ab:[{name:""}]});
+let S,cur=0;
+try{S=JSON.parse(localStorage.getItem("dfcalc.v3"))}catch(e){}
+if(!S||!S.length)S=[blank()];
+const save=()=>{try{localStorage.setItem("dfcalc.v3",JSON.stringify(S))}catch(e){}};
+const setp=(o,p,v)=>{const k=p.split(".");while(k.length>1)o=o[k.shift()];o[k[0]]=v};
+const inp=(p,v,t,x)=>`<input data-p="${p}" ${t=="text"?'type="text" autocomplete="off"':'type="number" step="any"'} ${x||""} value="${esc(v??"")}">`;
+const lab=(l,p,v,x,k)=>`<div><label>${l}${q(k)}</label>${inp(p,v,0,x)}</div>`;
+function sel(l,p,v,o,k){return `<div><label>${l}${q(k)}</label><select data-p="${p}">${o.map(x=>{const [a,l]=String(x).split("|");return `<option value="${a}"${a==v?" selected":""}>${l||a}</option>`}).join("")}</select></div>`}
+function tabs(){$("tabs").innerHTML=(S.length>1?S.map((_,i)=>`<button data-t="${i}" class="${i==cur?"on":""}">Build ${i+1}</button>`).join(""):"")+`<button data-reset="1">Reset build</button>`}
+function build(){const b=S[cur];$("simple").checked=b.simple!==0;
+ $("eq").innerHTML=b.eq.map((e,i)=>`<tr><td>${SLOTS[i][1]}</td><td><input data-p="eq.${i}.n" list="dl${i}" type="text" autocomplete="off" value="${esc(e.n)}"></td><td>${inp(`eq.${i}.l`,e.l,0,'min="1" max="90"')}</td><td><input type="checkbox" data-p="eq.${i}.d"${e.d?" checked":""}></td><td><input type="checkbox" data-p="eq.${i}.c"${e.c?" checked":""}></td><td class="res" id="r${i}"></td></tr>`).join("");
+ $("chr").innerHTML=lab("Level","p.lvl",b.p.lvl,'min="1" max="90"')+sel("Class","p.cls",b.p.cls,CK(),"cls")+'<div id="pas"></div>'+sel("Damage type","p.main",b.p.main,["Highest|Unlocked","STR|Melee (STR)","DEX|Pierce (DEX)","INT|Magic (INT)"],"main")+'<div id="cust"></div>';pasui();custui();
+ trn();
+ $("flat").innerHTML=BL.slice(7).map((l,i)=>lab(l,"base."+(i+7),b.base[i+7],"","f"+(i+7))).join("");
+ $("sbx").innerHTML=Object.keys(TL).filter(k=>k<24).map(k=>k==20?`<div><label>${TL[k]}${q("t20")}</label><input type="checkbox" data-p="t.20"${n0(b.t[20])?" checked":""}></div>`:lab(TL[k],"t."+k,b.t[k],"","t"+k)).join("");
+ $("atk").innerHTML=Object.keys(TL).filter(k=>k>=24).map(k=>lab(TL[k],"t."+k,b.t[k],"","t"+k)).join("");
+ abt()}
+function abt(){const b=S[cur],ks=Object.keys(AR);
+ $("abt").innerHTML=`<thead><tr><th>Parameter</th>${b.ab.map((a,i)=>`<th>#${i+1} <button data-rm="${i}" title="Remove" style="padding:0 6px">×</button></th>`).join("")}</tr></thead><tbody><tr><td>Name</td>${b.ab.map((a,i)=>`<td>${inp(`ab.${i}.name`,a.name,"text")}</td>`).join("")}</tr>${ks.map(k=>`<tr><td>${AR[k]}${q("a"+k)}</td>${b.ab.map((a,i)=>`<td>${k==20?`<input type="checkbox" data-p="ab.${i}.20"${n0(a[20])?" checked":""}>`:inp(`ab.${i}.${k}`,a[k])}</td>`).join("")}</tr>`).join("")}</tbody>`}
+let stepSz=1;
+const bud=()=>5*(Math.max(1,Math.min(90,n0(S[cur].p.lvl)))-1),sp=()=>S[cur].base.slice(0,7).reduce((a,v)=>a+n0(v),0);
+function pasui(){const p=S[cur].p,K=CLS[p.cls]||CLS.Custom,el=$("pas");if(!K.pas){el.innerHTML="";return}
+ const C_=K.pas=="C",o=C_?[0,5,10,15,20,25]:[0,1,2,3,4,5],mx=o[5],v=p.pas===undefined||p.pas===""?mx:+p.pas;
+ el.innerHTML=`<div><label>${C_?"Paranoia stacks":"Focus stacks"}${q(C_?"pasC":"pasR")}</label><select data-p="p.pas">${o.map(x=>`<option value="${x}"${x==v?" selected":""}>${x}${x==mx?" (max)":""}</option>`).join("")}</select></div>`}
+function custui(){const p=S[cur].p,el=$("cust");if(p.cls!="Custom"&&CLS[p.cls]){el.innerHTML="";return}p.cust=p.cust||{};const u=p.cust;
+ el.innerHTML=`<div class="f"><div style="grid-column:1/-1"><label>Resistances${q("cres")}</label><textarea data-p="p.cust.res" rows="2" placeholder="e.g. Light 5, Darkness 10, Fire 5">${esc(u.res||"")}</textarea><div id="cresout" class="note" style="margin-top:4px"></div></div>${lab("Non-Crit modifier %","p.cust.nc",u.nc===undefined?100:u.nc,"","cnc")}${lab("Dex modifier %","p.cust.hb",u.hb===undefined?100:u.hb,"","chb")}${lab("DoT modifier %","p.cust.db",u.db===undefined?100:u.db,"","cdb")}${lab("Crit modifier %","p.cust.cr",u.cr===undefined?175:u.cr,"","ccr")}</div>`}
+function trn(){const b=S[cur],col=a=>`<div>${a.map(i=>`<div class="tr-c"><span class="tl">${BL[i]}</span><input data-p="base.${i}" type="number" min="0" max="200" step="any" value="${esc(b.base[i]??"")}"><button type="button" data-st="${i}" data-d="-1">−</button><button type="button" data-st="${i}" data-d="1">+</button></div>`).join("")}</div>`;
+ $("base").innerHTML=`<div class="tr-h"><span>Your Level: <b id="trl"></b></span><span>Points Left: <b id="trp"></b></span></div><div class="tr-g">${col([0,1,2,3])}${col([5,6,4])}</div><div class="tr-f"><button type="button" data-stepc="1">Train by ${stepSz}s</button><button type="button" data-trst="1">Reset</button></div>`;trh()}
+function trh(){const b=S[cur],l=bud()-sp();$("trl").textContent=Math.min(90,n0(b.p.lvl))||"?";const p=$("trp");p.textContent=l;p.style.color=l<0?"#ff9a80":"";document.querySelectorAll("#base [data-st]").forEach(x=>{const i=+x.dataset.st,v=n0(b.base[i]);x.disabled=+x.dataset.d>0?(v>=200||l<=0):v<=0})}
+function upd(){const b=S[cur],c=compute(b);trh();if($("cresout")){const r=c.pr;$("cresout").innerHTML=(r.ok.length?"Understood: "+esc(r.ok.join(", ")):"")+(r.bad.length?` <span class="bad">Not understood: ${esc(r.bad.join(", "))}</span>`:"")}
+  const sg=v=>(v>0?"+":"")+v,SO=[12,14,13,7,11,10,9,6,5,3,4,2,1,0,8],RO=[15,17,16,18,19,20,...Array.from({length:18},(_,k)=>21+k)];
+ const ln=(o,e)=>o.filter(k=>e.st[k]).map(k=>SK[k]+" "+sg(e.st[k])).join(", ");
+ c.eq.forEach((e,i)=>{$("r"+i).innerHTML=e.err?`<span class="bad">${esc(e.err)}</span>`:[e.fb?"Closest DA/DC version shown":"",e.dup?e.dup+" matches, using first":""].filter(Boolean).map(s=>`<span class="bad">${s}</span>`).join("<br>")});
+ $("cards").innerHTML=c.eq.map((e,i)=>e.none?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it">Empty</div></div>`:e.err?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it bad">${esc(e.err)}</div></div>`:`<div class="ic"><div class="ih">${SLOTS[i][1]}</div><div class="in">${esc(e.name)}</div><div class="it">${esc(e.type||SLOTS[i][1])}, Lvl ${e.L}${e.D==1?" · DA":""}${e.C==1?" · DC":""}${e.cos?" · Cosmetic":""}</div>${i==0&&!e.cos?`<div><b>Damage:</b> ${e.lo}-${e.hi}${e.el?" "+esc(e.el):""}</div>`:""}${ln(SO,e)?`<div><b>Stats:</b> ${ln(SO,e)}</div>`:""}${ln(RO,e)?`<div><b>Resists:</b> ${ln(RO,e)}</div>`:""}</div>`).join("");
+ const R=(n,r)=>`<tr><th>${n}</th><td class="num">${fmt(r.nc)}</td><td class="num">${fmt(r.av)}</td><td class="num">${fmt(r.cr)}</td><td class="num">${fmt(r.tnc)}</td><td class="num">${fmt(r.tav)}</td><td class="num">${fmt(r.tcr)}</td></tr>`;
+ $("out").innerHTML=`<div class="k"><div><span>Weapon + stat DMG</span><div class="big">${c.P22}–${c.Q22}</div></div><div><span>Avg hit (1 hit)</span><div class="big">${fmt(c.rAvg.av)}</div></div><div><span>Total DPT</span><div class="big">${fmt(c.dpt)}</div></div><div><span>Crit chance</span><div class="big">${(c.M28*100).toFixed(1)}%</div></div><div><span>HP / MP</span><div class="big">${fmt(c.hp)} / ${fmt(c.mp)}</div></div></div><p class="note">${esc(c.el||"No element")} · ${c.type} mainstat (${c.Q18}) · stat DMG +${c.Q19} · DoT stat DMG ${c.sd}</p><div class="sc"><table><thead><tr><th></th><th class="num">Noncrit</th><th class="num">Avg (crit-weighted)</th><th class="num">Crit</th><th class="num">Total noncrit</th><th class="num">Total avg</th><th class="num">Total crit</th></tr></thead><tbody>${R("Min",c.rMin)}${R("Avg",c.rAvg)}${R("Max",c.rMax)}</tbody></table></div><p class="note">“1 hit” columns are one hit; “Total” columns multiply by Hits and add DoT.</p>`;
+ const P=n=>(Math.round(n*1000+1e-6)/10).toFixed(1)+"%",kv=(l,v)=>`<div class="kv"><b>${l}</b><span>${v}</span></div>`;
+ const rs=[["Immob",c.defs.Immobility],["Health",c.defs.Health],["All",c.defs.All],["Mana",c.defs.Mana],["Shrink",c.res.Shrink]].concat(Object.keys(c.res).filter(k=>k!="Shrink"&&k!="???").map(k=>[k,c.res[k]])).filter(r=>r[1]||r[0]=="Immob"||r[0]=="Health").sort((a,b)=>a[0].localeCompare(b[0]));
+ $("tot").innerHTML=`<div class="sp"><div class="sl"><div class="lv">Level ${esc(b.p.lvl||"?")}, ${esc(b.p.cls)}</div><div class="bars"><div class="bar hp">HP: ${fmt(c.hp)} / ${fmt(c.hp)}</div><div class="bar mp">MP: ${fmt(c.mp)} / ${fmt(c.mp)}</div></div><h3>Stats</h3><div class="sh">${["STR","DEX","INT","CHA","LUK","END","WIS"].map((s,i)=>`<div><b>${s}</b>${b.simple!==0?`<span>${fmt(c.tot[s])}</span>`:`<span><i style="font-style:normal;color:#5a4220">${fmt(c.bs[i])}</i> ${(c.sm[i]<0?"":"+")+fmt(c.sm[i])}</span>`}</div>`).join("")}</div><h3>Offense</h3>${kv("Damage:",c.P22+"-"+c.Q22)}${kv("Element:",esc(c.el||"None"))}${kv("Bonus:",fmt(c.defs.Bonus))}${kv("Crit:",fmt(c.defs.Crit))}<h3>Damage Multipliers</h3><div class="mult"><div><b>Non-Crit:</b><span>${P(c.ncb+c.e.noncrit)}</span></div><div><b>Dex:</b><span>${P(c.hb+c.e.hit)}</span></div><div><b>DoT:</b><span>${P(c.db+c.e.dot)}</span></div><div><b>Crit:</b><span>${P(c.cm)}</span></div></div><h3>Defense</h3>${["Melee","Pierce","Magic","Block","Parry","Dodge"].map(s=>kv(s+":",fmt(c.defs[s]))).join("")}</div><div class="sr"><h3>Resistances</h3>${rs.map(r=>kv(r[0]+":",fmt(r[1])+(r[0]!="All"&&c.defs.All?` (${fmt(r[1]+c.defs.All)})`:""))).join("")||"None"}</div></div>`;
+ $("abr").innerHTML=`<thead><tr><th>Ability</th><th class="num">Crit %</th><th class="num">Avg hit</th><th class="num">Avg DoT</th><th class="num">Avg DMG</th></tr></thead><tbody>${c.ab.map((a,i)=>`<tr><td>${esc(b.ab[i].name||"#"+(i+1))}</td><td class="num">${(a.cc*100).toFixed(1)}%</td><td class="num">${fmt(a.hit)}</td><td class="num">${fmt(a.dot)}</td><td class="num">${fmt(a.avg)}</td></tr>`).join("")}<tr><th>Total</th><td></td><td class="num"><b>${fmt(c.th)}</b></td><td class="num"><b>${fmt(c.td)}</b></td><td class="num"><b>${fmt(c.total)}</b></td></tr><tr><th>DPT</th><td></td><td></td><td></td><td class="num big" style="font-size:18px">${fmt(c.dpt)}</td></tr></tbody>`}
+SLOTS.forEach(([c],i)=>{const d=document.createElement("datalist");d.id="dl"+i;d.innerHTML=[...new Set(DB[c].map(r=>r[0]))].map(n=>`<option value="${esc(n)}">`).join("");document.body.appendChild(d)});
+document.addEventListener("input",e=>{const t=e.target,p=t.dataset.p;if(!p)return;let v;if(t.type=="checkbox")v=t.checked?1:0;else if(t.tagName=="SELECT"||t.tagName=="TEXTAREA"||t.type=="text")v=t.value;else{v=t.value===""?"":+t.value;if(v!==""&&t.max&&v>+t.max){v=+t.max;t.value=v}if(v!==""&&/^base\.[0-6]$/.test(p)){const i=+p.slice(5),al=Math.max(0,bud()-sp()+n0(S[cur].base[i]));if(v>al){v=al;t.value=v}}}setp(S[cur],p,v);if(p=="p.cls"){S[cur].p.pas=undefined;pasui();custui()}save();upd()});
+document.addEventListener("click",e=>{const t=e.target.dataset;if(t.t!=null){cur=+t.t;tabs();build();upd()}else if(t.reset){S[cur]=blank();save();build();upd()}else if(t.rm!=null){S[cur].ab.splice(+t.rm,1);save();abt();upd()}});
+document.addEventListener("click",e=>{const t=e.target.dataset,b=S[cur];if(t.st!=null){const i=+t.st,o=n0(b.base[i]);let nv=Math.max(0,Math.min(200,o+(+t.d)*stepSz));if(+t.d>0)nv=Math.min(nv,o+Math.max(0,bud()-sp()));b.base[i]=nv;save();trn();upd()}else if(t.stepc){stepSz=stepSz==1?10:stepSz==10?100:1;trn()}else if(t.trst){for(let i=0;i<7;i++)b.base[i]=0;save();trn();upd()}});
+document.addEventListener("click",e=>{if(e.target.dataset.clreq){S[cur].eq=Array.from({length:8},()=>({n:"",l:"",d:0,c:0}));save();build();upd()}});
+$("addab").onclick=()=>{S[cur].ab.push({name:""});save();abt();upd()};
+const tip=document.createElement("div");tip.id="tip";document.body.appendChild(tip);
+document.querySelectorAll(".q").forEach(b=>b.title=NOTES[b.dataset.n]);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".q");if(!b){tip.style.display="none";return}const r=b.getBoundingClientRect();tip.textContent=NOTES[b.dataset.n];tip.style.display="block";tip.style.left=Math.max(8,Math.min(innerWidth-272,r.left+scrollX))+"px";tip.style.top=(r.bottom+scrollY+6)+"px"});
+tabs();build();upd();if(meta&&meta.updated)$("dbver").textContent="Database updated: "+(d=>isNaN(d)?meta.updated:d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}))(new Date(meta.updated+"T00:00:00"))+(meta.note?". "+meta.note:"");})();
+}
+</script></body></html>

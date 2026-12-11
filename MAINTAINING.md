@@ -1,0 +1,32 @@
+# Maintaining the calculator
+
+## One-time setup
+1. Create a free account at github.com.
+2. Click **New repository**, name it (for example `df-damage-calculator`), choose **Public** and create it.
+3. Click **Add file > Upload files**. Drag in everything from this folder (the `data` and `tools` folders too) and click **Commit changes**.
+4. Open **Settings > Pages**. Under "Build and deployment" choose **Deploy from a branch**, pick the `main` branch and the root folder, then **Save**.
+5. After a minute or two GitHub shows the public address. Open it and check the calculator loads.
+
+## Adding or fixing items (the weekly routine)
+1. Open `tools/editor.html` on the live site (your address plus `/tools/editor.html`).
+2. Choose the slot. The editor opens that slot's file automatically. If it cannot, click "choose the file yourself" and pick the file from your computer or from the repository.
+3. Type the item as the game's Item Details window shows it: name, level, item type, DA/DC, and for weapons the element and damage range. Type the Stats line and the Resists line the way the game writes them (for example `Block +6, Crit +15, STR +24`).
+   For a cosmetic item (the game's Cos tag), tick **Cosmetic**. It does not need damage or stats.
+4. Check the preview card against the game. Red messages say what could not be understood.
+5. Click **Save item**. Repeat for other items.
+6. Click **Download this slot file**, then click **Download meta.json**. It sets the "Database updated" date shown on the page to today.
+7. In the repository, open the `data` folder, choose **Add file > Upload files**, drop in the downloaded file(s) with the same names, and **Commit changes**. The live site updates within a minute or two.
+
+## Classes
+Use the **Classes** tab of the editor in the same way and upload the new `classes.json` into `data`. A class can only use passives the page already knows (Paranoia and Focus). A new kind of passive needs a change to `index.html`.
+
+## Undoing a mistake
+Open the file in the repository, click **History**, find the earlier version and restore it.
+
+## Helpers
+Add trusted people under **Settings > Collaborators**. Others can suggest a change as a pull request, and you approve it.
+
+## Changing how it looks
+The look lives in the `css` folder. `theme.css` is shared by the calculator and the editor, so a change there updates both. Give Claude the CSS file (and `index.html` if the page layout changes too) with a description of the change, then upload the returned files with the same names.
+
+Browsers can keep an old copy of a stylesheet. After changing a CSS file, edit the link in `index.html` or `tools/editor.html` from `?v=1` to `?v=2` (then `?v=3` and so on) so visitors get the new version.
