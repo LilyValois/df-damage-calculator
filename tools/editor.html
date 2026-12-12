@@ -13,6 +13,7 @@
 <div class="card"><h2>1. Choose a slot and open its file</h2>
 <div class="g"><div><label>Slot</label><select id="slot"></select></div><div><label>Or choose the file yourself</label><input type="file" id="file" accept=".json"></div><div><label>New weapon type (for example bow)</label><input id="nwt"></div><div style="align-self:end"><button id="nwb" class="sm">Add weapon type</button></div></div>
 <div id="lmsg" class="note" style="margin-top:6px"></div>
+<button id="cbtn" class="sm">Check this file for problems</button><div id="chk" class="list" style="display:none"></div>
 <label style="margin-top:8px">Search items</label><input id="q" placeholder="type part of a name">
 <div class="list" id="list"></div></div>
 <div class="card"><h2>2. Add or edit an item</h2>
@@ -87,12 +88,19 @@ $("slot").onchange=()=>{store[slot]=items;openSlot()};
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setItems(JSON.parse(await f.text()),f.name)}catch(x){$("lmsg").innerHTML='<span class="bad">That file is not valid JSON.</span>'}};
 function list(){const q=$("q").value.toLowerCase();$("list").innerHTML=items.map((o,i)=>[o,i]).filter(([o])=>o.name.toLowerCase().includes(q)).slice(0,80).map(([o,i])=>`<div data-i="${i}">${esc(o.name)} <span class="note">Lv ${o.level}, DA ${o.da}, DC ${o.dc}</span></div>`).join("")||'<div class="note">No items shown.</div>'}
 $("q").oninput=list;
+function check(){const out=[],seen=new Map();items.forEach((o,i)=>{const k=key(o);if(!seen.has(k))seen.set(k,[]);seen.get(k).push(i)});
+ seen.forEach(v=>{if(v.length>1)out.push([v[0],v.length+" entries share this name, level, DA, DC and Cosmetic tick"])});
+ items.forEach((o,i)=>{const p=[];if(!o.name||o.name!==o.name.trim())p.push("name is empty or has stray spaces");if(!(o.level>=0&&o.level<=90))p.push("level is outside 0 to 90");if(![0,1,2].includes(o.da)||![0,1,2].includes(o.dc))p.push("DA or DC is not 0, 1 or 2");if(o.type&&o.type!==o.type.trim())p.push("type has stray spaces");
+  if(isW(slot)){if(!o.damage)p.push("weapon has no damage range");else if(o.damage[0]>o.damage[1])p.push("damage low is higher than high ("+o.damage.join("-")+")");else if(!o.cos&&o.damage[1]<=0)p.push("damage is 0 (tick Cosmetic if it is a cosmetic)");if(slot!="weapons/other"&&o.type&&o.type.trim().toLowerCase()!=slot.slice(8))p.push('type "'+o.type+'" does not match this file')}
+  Object.keys(o.stats||{}).forEach(k=>{if(!SK.includes(k))p.push("unknown stat "+k)});p.forEach(m=>out.push([i,m]))});return out}
+$("cbtn").onclick=()=>{if(!items.length){$("lmsg").innerHTML='<span class="bad">Open a slot file first.</span>';return}const r=check();$("chk").style.display="block";$("chk").innerHTML=r.length?r.slice(0,300).map(([i,m])=>`<div data-i="${i}">${esc(items[i].name)} <span class="note">Lv ${items[i].level}: ${esc(m)}</span></div>`).join("")+(r.length>300?`<div class="note">...and ${r.length-300} more</div>`:""):'<div class="note">No problems found in this file.</div>'};
 $("list").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=items[+d.dataset.i];$("n").value=o.name;$("l").value=o.level;$("t").value=o.type||"";$("cos").checked=!!o.cos;$("d").value=o.da;$("c").value=o.dc;$("e").value=o.element||"";$("lo").value=o.damage?o.damage[0]:"";$("hi").value=o.damage?o.damage[1]:"";$("sl").value=line(o.stats||{},SO);$("rl").value=line(o.stats||{},RO);linesToBoxes();prev();$("lmsg").innerHTML='<span class="ok">Loaded into the form. Save replaces this item. To add a new item instead, change its name, level, DA, DC or Cosmetic tick first.</span>'};
+$("chk").onclick=$("list").onclick;
 function read(){const errs=[],name=$("n").value.trim(),level=+$("l").value,da=+$("d").value,dc=+$("c").value,s=parse($("sl").value,SO),r=parse($("rl").value,RO);
  if(!name)errs.push("Name is required.");if(!(level>=0&&level<=90))errs.push("Level must be 0 to 90.");
  s.bad.forEach(x=>errs.push("Stats line not understood: "+x));r.bad.forEach(x=>errs.push("Resists line not understood: "+x));
  const cos=$("cos").checked,o={name,level,da,dc};if(cos)o.cos=true;if($("t").value.trim())o.type=$("t").value.trim();if($("e").value.trim())o.element=$("e").value.trim();
- if(isW(slot)){const lo=+$("lo").value||0,hi=+$("hi").value||0;if(!cos&&!(lo>0&&hi>=lo))errs.push("Weapons need a damage range (low at most high).");o.damage=[lo,hi]}
+ if(isW(slot)){const lo=+$("lo").value||0,hi=+$("hi").value||0;if(!cos&&!(hi>0&&lo>=0&&hi>=lo))errs.push("Weapons need a damage range: high above 0, and low no higher than high.");o.damage=[lo,hi]}
  const all={...s.o,...r.o};o.stats={};SK.forEach(k=>{if(all[k])o.stats[k]=all[k]});return{o,errs}}
 function prev(){const{o,errs}=read();$("msg").innerHTML=errs.map(e=>`<div class="bad">${esc(e)}</div>`).join("");
  const dup=items.find(x=>key(x)==key(o)),st=o.stats;
