@@ -73,3 +73,4 @@ td input{min-width:64px}
 #cust:empty{display:none}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:18px 0 8px}
 .foot a,.note a{color:#ffcf2f}
+#eq td a{color:#ffcf2f;font-weight:700;white-space:nowrap}

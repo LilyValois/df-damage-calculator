@@ -18,6 +18,7 @@ input::-webkit-calendar-picker-indicator{display:none!important}
 .ic.em{opacity:.55;background:#e9dcc0}
 .ic .ih{font:700 10px/1 'Noto Serif',Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6a33;margin-bottom:6px}
 .ic .in{font-weight:700;font-size:17px;line-height:1.25}
+.ic .pl{margin-top:6px;font-size:12px}.ic .pl a{color:#7a3b12;font-weight:700}
 .ic .it{color:#1c7a1c;font-weight:700;margin-bottom:4px}
 .ic .it.bad{color:#a8321a}
 .ic div b{color:#000}

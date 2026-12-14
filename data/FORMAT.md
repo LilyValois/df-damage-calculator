@@ -7,6 +7,7 @@ Items are in one file per slot: `helms.json`, `capes.json`, `necklaces.json`, `b
 - `name`, `level`: as shown in the game.
 - `da`, `dc`: 0 = not DA / not DC, 1 = DA / DC, 2 = optionally DA / DC (the item exists either way).
 - `cos`: optional, `true` for cosmetic items (the game's Cos tag). Cosmetic items have no stats or damage, are shown as "Cosmetic" on their card, and never win a name lookup over a real item with the same name.
+- `link`: the item's pedia page address (starts with http:// or https://). Required for every new or edited item. Two items can share a name, level, DA and DC when their links differ (for example, different artwork).
 - `type`, `element`: optional text. `damage`: weapons only, [low, high].
 - `stats`: stat name to number. Allowed names: STR, DEX, INT, CHA, LUK, END, WIS, Crit, Bonus, Melee Def, Pierce Def, Magic Def, Block, Parry, Dodge, All, Immobility, Health, Mana, Shrink, and the elements (Bacon, Darkness, Disease, Energy, Evil, Fear, Fire, Good, Ice, Light, Metal, Nature, None, Poison, Silver, Stone, Water, Wind).
 - An item is identified by name + level + da + dc, so those four together must be unique.

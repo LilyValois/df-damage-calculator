@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><title>DF Calculator Editor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/theme.css?v=1">
-<link rel="stylesheet" href="../css/editor.css?v=1">
+<link rel="stylesheet" href="../css/theme.css?v=2">
+<link rel="stylesheet" href="../css/editor.css?v=2">
 </head><body><main>
 <h1>DF Calculator Editor</h1>
 <p class="note">Add or fix items and classes by typing what the game shows. Nothing is uploaded from here. You download the updated file and upload it to GitHub yourself (see MAINTAINING.md).</p>
@@ -19,6 +19,7 @@
 <div class="card"><h2>2. Add or edit an item</h2>
 <div class="g">
 <div class="w"><label>Name (exactly as in the game)</label><input id="n"></div>
+<div class="w"><label>Pedia link (required)</label><input id="pl" placeholder="http://forums2.battleon.com/f/fb.asp?m=..."></div>
 <div><label>Level</label><input id="l" type="number" min="0" max="90"></div>
 <div><label>Item type (Scythe, Helm...)</label><input id="t"></div>
 <div><label>DA</label><select id="d"><option value="0">No (NDA)</option><option value="1">Yes (DA)</option><option value="2">Either</option></select></div>
@@ -73,7 +74,7 @@ function linesToBoxes(){const s=parse($("sl").value,SO).o,r=parse($("rl").value,
 function down(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;a.click()}
 let WT=["axe","dagger","mace","other","scythe","staff","sword","wand"],meta={updated:"",weapons:[...WT],format:1};
 const isW=s=>s.startsWith("weapons/"),lab=k=>isW(k)?"Weapon: "+k.slice(8).replace(/^./,c=>c.toUpperCase()):SLOTS[k];
-let items=[],slot="weapons/axe",cls={};const store={},dirty={};let cdirty=false;
+let items=[],slot="weapons/axe",cls={};const store={},dirty={};let cdirty=false,editIdx=null;
 function marks(){[...$("slot").options].forEach(o=>o.textContent=lab(o.value)+(dirty[o.value]?" (unsaved changes)":""));$("tC").textContent="Classes"+(cdirty?" (unsaved changes)":"")}
 addEventListener("beforeunload",e=>{if(Object.values(dirty).some(Boolean)||cdirty){e.preventDefault();e.returnValue=""}});
 /* ---- items ---- */
@@ -88,28 +89,28 @@ $("slot").onchange=()=>{store[slot]=items;openSlot()};
 $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{setItems(JSON.parse(await f.text()),f.name)}catch(x){$("lmsg").innerHTML='<span class="bad">That file is not valid JSON.</span>'}};
 function list(){const q=$("q").value.toLowerCase();$("list").innerHTML=items.map((o,i)=>[o,i]).filter(([o])=>o.name.toLowerCase().includes(q)).slice(0,80).map(([o,i])=>`<div data-i="${i}">${esc(o.name)} <span class="note">Lv ${o.level}, DA ${o.da}, DC ${o.dc}</span></div>`).join("")||'<div class="note">No items shown.</div>'}
 $("q").oninput=list;
-function check(){const out=[],seen=new Map();items.forEach((o,i)=>{const k=key(o);if(!seen.has(k))seen.set(k,[]);seen.get(k).push(i)});
- seen.forEach(v=>{if(v.length>1)out.push([v[0],v.length+" entries share this name, level, DA, DC and Cosmetic tick"])});
- items.forEach((o,i)=>{const p=[];if(!o.name||o.name!==o.name.trim())p.push("name is empty or has stray spaces");if(!(o.level>=0&&o.level<=90))p.push("level is outside 0 to 90");if(![0,1,2].includes(o.da)||![0,1,2].includes(o.dc))p.push("DA or DC is not 0, 1 or 2");if(o.type&&o.type!==o.type.trim())p.push("type has stray spaces");
+function check(){const out=[],seen=new Map();items.forEach((o,i)=>{const k=key(o)+"|"+(o.link||"");if(!seen.has(k))seen.set(k,[]);seen.get(k).push(i)});
+ seen.forEach(v=>{if(v.length>1)out.push([v[0],v.length+" entries share this name, level, DA, DC, Cosmetic tick and pedia link"])});
+ items.forEach((o,i)=>{const p=[];if(!o.name||o.name!==o.name.trim())p.push("name is empty or has stray spaces");if(!(o.level>=0&&o.level<=90))p.push("level is outside 0 to 90");if(![0,1,2].includes(o.da)||![0,1,2].includes(o.dc))p.push("DA or DC is not 0, 1 or 2");if(o.type&&o.type!==o.type.trim())p.push("type has stray spaces");if(o.link&&!/^https?:\/\/\S+$/i.test(o.link))p.push("pedia link is not a web address");
   if(isW(slot)){if(!o.damage)p.push("weapon has no damage range");else if(o.damage[0]>o.damage[1])p.push("damage low is higher than high ("+o.damage.join("-")+")");else if(!o.cos&&o.damage[1]<=0)p.push("damage is 0 (tick Cosmetic if it is a cosmetic)");if(slot!="weapons/other"&&o.type&&o.type.trim().toLowerCase()!=slot.slice(8))p.push('type "'+o.type+'" does not match this file')}
   Object.keys(o.stats||{}).forEach(k=>{if(!SK.includes(k))p.push("unknown stat "+k)});p.forEach(m=>out.push([i,m]))});return out}
-$("cbtn").onclick=()=>{if(!items.length){$("lmsg").innerHTML='<span class="bad">Open a slot file first.</span>';return}const r=check();$("chk").style.display="block";$("chk").innerHTML=r.length?r.slice(0,300).map(([i,m])=>`<div data-i="${i}">${esc(items[i].name)} <span class="note">Lv ${items[i].level}: ${esc(m)}</span></div>`).join("")+(r.length>300?`<div class="note">...and ${r.length-300} more</div>`:""):'<div class="note">No problems found in this file.</div>'};
-$("list").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=items[+d.dataset.i];$("n").value=o.name;$("l").value=o.level;$("t").value=o.type||"";$("cos").checked=!!o.cos;$("d").value=o.da;$("c").value=o.dc;$("e").value=o.element||"";$("lo").value=o.damage?o.damage[0]:"";$("hi").value=o.damage?o.damage[1]:"";$("sl").value=line(o.stats||{},SO);$("rl").value=line(o.stats||{},RO);linesToBoxes();prev();$("lmsg").innerHTML='<span class="ok">Loaded into the form. Save replaces this item. To add a new item instead, change its name, level, DA, DC or Cosmetic tick first.</span>'};
+$("cbtn").onclick=()=>{if(!items.length){$("lmsg").innerHTML='<span class="bad">Open a slot file first.</span>';return}const r=check(),nl=items.filter(o=>!o.link).length;$("chk").style.display="block";$("chk").innerHTML=(nl?`<div class="note">${nl} of ${items.length} items have no pedia link (not listed one by one).</div>`:"")+(r.length?r.slice(0,300).map(([i,m])=>`<div data-i="${i}">${esc(items[i].name)} <span class="note">Lv ${items[i].level}: ${esc(m)}</span></div>`).join("")+(r.length>300?`<div class="note">...and ${r.length-300} more</div>`:""):'<div class="note">No other problems found.</div>')};
+$("list").onclick=e=>{const d=e.target.closest("[data-i]");if(!d)return;const o=items[+d.dataset.i];editIdx=+d.dataset.i;$("pl").value=o.link||"";$("n").value=o.name;$("l").value=o.level;$("t").value=o.type||"";$("cos").checked=!!o.cos;$("d").value=o.da;$("c").value=o.dc;$("e").value=o.element||"";$("lo").value=o.damage?o.damage[0]:"";$("hi").value=o.damage?o.damage[1]:"";$("sl").value=line(o.stats||{},SO);$("rl").value=line(o.stats||{},RO);linesToBoxes();prev();$("lmsg").innerHTML='<span class="ok">Loaded into the form. Save replaces this item. To add a new item instead, change its name, level, DA, DC or Cosmetic tick first.</span>'};
 $("chk").onclick=$("list").onclick;
 function read(){const errs=[],name=$("n").value.trim(),level=+$("l").value,da=+$("d").value,dc=+$("c").value,s=parse($("sl").value,SO),r=parse($("rl").value,RO);
  if(!name)errs.push("Name is required.");if(!(level>=0&&level<=90))errs.push("Level must be 0 to 90.");
  s.bad.forEach(x=>errs.push("Stats line not understood: "+x));r.bad.forEach(x=>errs.push("Resists line not understood: "+x));
  const cos=$("cos").checked,o={name,level,da,dc};if(cos)o.cos=true;if($("t").value.trim())o.type=$("t").value.trim();if($("e").value.trim())o.element=$("e").value.trim();
  if(isW(slot)){const lo=+$("lo").value||0,hi=+$("hi").value||0;if(!cos&&!(hi>0&&lo>=0&&hi>=lo))errs.push("Weapons need a damage range: high above 0, and low no higher than high.");o.damage=[lo,hi]}
- const all={...s.o,...r.o};o.stats={};SK.forEach(k=>{if(all[k])o.stats[k]=all[k]});return{o,errs}}
+ const all={...s.o,...r.o};o.stats={};SK.forEach(k=>{if(all[k])o.stats[k]=all[k]});const link=$("pl").value.trim();if(!/^https?:\/\/\S+$/i.test(link))errs.push("A pedia link is required: paste the web address of the item's pedia page (it must start with http:// or https://).");else o.link=link;return{o,errs}}
 function prev(){const{o,errs}=read();$("msg").innerHTML=errs.map(e=>`<div class="bad">${esc(e)}</div>`).join("");
- const dup=items.find(x=>key(x)==key(o)),st=o.stats;
- $("tnote").textContent=isW(slot)&&slot!="weapons/other"&&o.type&&o.type.trim().toLowerCase()!=slot.slice(8)?`Note: this item's type is "${o.type}", but you are in the ${slot.slice(8)} file.`:"";$("prev").innerHTML=`<div class="ic"><div class="in">${esc(o.name||"(no name)")}</div><div class="it">${esc(o.type||(isW(slot)?"Weapon":SLOTS[slot]))}, Lvl ${esc(o.level||"?")}${o.da==1?" · DA":""}${o.dc==1?" · DC":""}${o.da==2?" · DA or NDA":""}${o.dc==2?" · DC or NDC":""}${o.cos?" · Cosmetic":""}</div>${o.damage&&!o.cos?`<div><b>Damage:</b> ${o.damage[0]}-${o.damage[1]} ${esc(o.element||"")}</div>`:""}${line(st,SO)?`<div><b>Stats:</b> ${esc(line(st,SO))}</div>`:""}${line(st,RO)?`<div><b>Resists:</b> ${esc(line(st,RO))}</div>`:""}</div>${dup?'<div class="note">An item with this name, level, DA and DC exists, so Save will replace it.</div>':""}`}
-["n","l","t","d","c","e","lo","hi","sl","rl","cos"].forEach(id=>$(id).oninput=prev);["sl","rl"].forEach(id=>$(id).addEventListener("input",linesToBoxes));
+ const dup=items.find(x=>key(x)==key(o)&&(x.link||"")==(o.link||"")),st=o.stats;
+ $("tnote").textContent=isW(slot)&&slot!="weapons/other"&&o.type&&o.type.trim().toLowerCase()!=slot.slice(8)?`Note: this item's type is "${o.type}", but you are in the ${slot.slice(8)} file.`:"";$("prev").innerHTML=`<div class="ic"><div class="in">${esc(o.name||"(no name)")}</div><div class="it">${esc(o.type||(isW(slot)?"Weapon":SLOTS[slot]))}, Lvl ${esc(o.level||"?")}${o.da==1?" · DA":""}${o.dc==1?" · DC":""}${o.da==2?" · DA or NDA":""}${o.dc==2?" · DC or NDC":""}${o.cos?" · Cosmetic":""}</div>${o.damage&&!o.cos?`<div><b>Damage:</b> ${o.damage[0]}-${o.damage[1]} ${esc(o.element||"")}</div>`:""}${line(st,SO)?`<div><b>Stats:</b> ${esc(line(st,SO))}</div>`:""}${line(st,RO)?`<div><b>Resists:</b> ${esc(line(st,RO))}</div>`:""}${o.link&&/^https?:\/\//i.test(o.link)?`<div class="pl"><a href="${esc(o.link)}" target="_blank" rel="noopener noreferrer">Pedia ↗</a></div>`:""}</div>${dup?'<div class="note">An item with this name, level, DA, DC and link exists, so Save will replace it.</div>':""}`}
+["n","l","t","d","c","e","lo","hi","sl","rl","cos","pl"].forEach(id=>$(id).oninput=prev);["sl","rl"].forEach(id=>$(id).addEventListener("input",linesToBoxes));
 $("sbox").addEventListener("input",()=>{$("sl").value=line(boxVals("sbox"),SO);prev()});$("rbox").addEventListener("input",()=>{$("rl").value=line(boxVals("rbox"),RO);prev()});
-$("save").onclick=()=>{const{o,errs}=read();if(errs.length){prev();return}const i=items.findIndex(x=>key(x)==key(o));if(i>=0)items[i]=o;else items.push(o);items.sort((a,b)=>a.name.toLowerCase().localeCompare(b.name.toLowerCase())||a.level-b.level||a.da-b.da||a.dc-b.dc);dirty[slot]=true;marks();list();$("lmsg").innerHTML=`<span class="ok">Saved "${esc(o.name)}" (not yet downloaded). ${items.length} items.</span>`};
-$("del").onclick=()=>{const{o}=read(),i=items.findIndex(x=>key(x)==key(o));if(i<0){$("lmsg").innerHTML='<span class="bad">No saved item matches this name, level, DA and DC.</span>';return}items.splice(i,1);dirty[slot]=true;marks();list();$("lmsg").innerHTML=`<span class="ok">Deleted. ${items.length} items.</span>`};
-$("clr").onclick=()=>{["n","l","t","e","lo","hi","sl","rl"].forEach(id=>$(id).value="");$("cos").checked=false;$("d").value=0;$("c").value=0;linesToBoxes();prev()};
+$("save").onclick=()=>{const{o,errs}=read();if(errs.length){prev();return}const sameKey=editIdx!=null&&items[editIdx]&&key(items[editIdx])==key(o);let i=sameKey?editIdx:items.findIndex(x=>key(x)==key(o)&&(x.link||"")==(o.link||""));const other=i<0&&items.some(x=>key(x)==key(o));if(i>=0)items[i]=o;else items.push(o);editIdx=null;items.sort((a,b)=>a.name.toLowerCase().localeCompare(b.name.toLowerCase())||a.level-b.level||a.da-b.da||a.dc-b.dc);dirty[slot]=true;marks();list();$("lmsg").innerHTML=`<span class="ok">Saved "${esc(o.name)}" (not yet downloaded). ${items.length} items.${other?" Added as another version, because a copy with the same name, level, DA and DC already exists with a different link.":""}</span>`};
+$("del").onclick=()=>{const{o}=read(),i=editIdx!=null&&items[editIdx]&&key(items[editIdx])==key(o)?editIdx:items.findIndex(x=>key(x)==key(o)&&(x.link||"")==(o.link||""));if(i<0){$("lmsg").innerHTML='<span class="bad">No saved item matches this name, level, DA and DC.</span>';return}items.splice(i,1);editIdx=null;dirty[slot]=true;marks();list();$("lmsg").innerHTML=`<span class="ok">Deleted. ${items.length} items.</span>`};
+$("clr").onclick=()=>{["n","l","t","e","lo","hi","sl","rl","pl"].forEach(id=>$(id).value="");editIdx=null;$("cos").checked=false;$("d").value=0;$("c").value=0;linesToBoxes();prev()};
 $("dl").onclick=()=>{if(!items.length){$("dlm").textContent="Open a slot file first.";return}down(slot.split("/").pop()+".json","[\n"+items.map(o=>JSON.stringify(o)).join(",\n")+"\n]\n");dirty[slot]=false;marks();$("dlm").textContent="Downloaded "+slot.split("/").pop()+".json. Upload it to the "+(isW(slot)?"data/weapons":"data")+" folder on GitHub."};
 $("dm").onclick=()=>{down("meta.json",JSON.stringify({...meta,updated:new Date().toISOString().slice(0,10)})+"\n")};
 /* ---- classes ---- */

@@ -3,8 +3,8 @@
 <title>DragonFable Damage Calculator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/theme.css?v=1">
-<link rel="stylesheet" href="css/calculator.css?v=1">
+<link rel="stylesheet" href="css/theme.css?v=2">
+<link rel="stylesheet" href="css/calculator.css?v=2">
 </head><body><main>
 <div class="top"><div><h1>DragonFable Damage Calculator</h1><div class="note" style="margin:2px 0 0">Fan-made with the assistance of Claude AI. Port of the DF Calculator <a href="https://docs.google.com/spreadsheets/d/1if9TJWmXjs6egsKT501_j5PBmsoclO6tm1f6-XxeO0s/edit?gid=1279638737#gid=1279638737" target="_blank" rel="noopener noreferrer">Sheet</a> by Solanaceae. Not affiliated with Artix Entertainment. Item names match by prefix. Leave Level blank for the highest; tick DA / DC for those versions.</div><div class="note" id="dbver" style="margin:2px 0 0"></div></div>
 <div class="tabs" id="tabs"></div></div>
@@ -12,7 +12,7 @@
 <section class="card"><h2>Character</h2><div class="f" id="chr"></div></section>
 <section class="card"><h2>Trained stats<button type="button" class="q" data-n="trn">?</button></h2><div id="base"></div></section>
 <section class="card"><h2>Flat bonuses</h2><div class="f" id="flat"></div><p class="note">Extra bonuses on top of your class and equipment. Leave at 0 unless you have a special case.</p></section>
-<section class="card wide"><h2>Equipment<button type="button" data-clreq="1" style="float:right;padding:3px 14px">Clear all</button></h2><div class="sc"><table class="eq"><thead><tr><th>Slot</th><th>Name</th><th>Level<button type="button" class="q" data-n="eqL">?</button></th><th>DA<button type="button" class="q" data-n="eqD">?</button></th><th>DC<button type="button" class="q" data-n="eqC">?</button></th><th>Notes</th></tr></thead><tbody id="eq"></tbody></table></div><div class="ig" id="cards"></div></section>
+<section class="card wide"><h2>Equipment<button type="button" data-clreq="1" style="float:right;padding:3px 14px">Clear all</button></h2><div class="sc"><table class="eq"><thead><tr><th>Slot</th><th>Name</th><th>Level<button type="button" class="q" data-n="eqL">?</button></th><th>DA<button type="button" class="q" data-n="eqD">?</button></th><th>DC<button type="button" class="q" data-n="eqC">?</button></th><th>Pedia</th><th>Notes</th></tr></thead><tbody id="eq"></tbody></table></div><div class="ig" id="cards"></div></section>
 <section class="card wide"><h2>Totals</h2><div class="tgl"><label><input type="checkbox" data-p="simple" id="simple" checked> Simple stats info</label></div><div id="tot"></div></section>
 <section class="card"><h2>Battle Modifiers<button type="button" class="q" data-n="sbx">?</button></h2><div class="f" id="sbx"></div></section>
 <section class="card"><h2>Attack Properties</h2><div class="f" id="atk"></div></section>
@@ -31,7 +31,7 @@ const NOTES={"sbx": "Don't write the %. For example, 30% Boost should be written
 const C=o=>({cm:1.75,crit:5,xc:0,mpm:5,bpd:[0,0,0],res:{},pas:"",...o});
 const CLS={"Custom":C({crit:0,mpm:0})};
 const SLOTF={Weapons:"weapons",Capes:"capes",Rings:"rings",Helms:"helms",Necklaces:"necklaces",Trinkets:"trinkets",Belts:"belts",Bracers:"bracers"};
-function rowsFromItems(a){return a.map(o=>{const st=[];for(const k in o.stats||{}){const i=SK.indexOf(k);if(i>=0&&o.stats[k])st.push(i,o.stats[k])}return[o.name,o.level,o.da,o.dc,o.element||"",st,o.damage?o.damage[0]:0,o.damage?o.damage[1]:0,o.type||"",o.cos?1:0]})}
+function rowsFromItems(a){return a.map(o=>{const st=[];for(const k in o.stats||{}){const i=SK.indexOf(k);if(i>=0&&o.stats[k])st.push(i,o.stats[k])}return[o.name,o.level,o.da,o.dc,o.element||"",st,o.damage?o.damage[0]:0,o.damage?o.damage[1]:0,o.type||"",o.cos?1:0,"",o.link||""]})}
 async function loadData(base){const g=async u=>{const r=await fetch(base+u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
  const meta=await g("data/meta.json"),oth=Object.keys(SLOTF).filter(c=>c!="Weapons"),wf=(meta.weapons||[]).map(n=>"data/weapons/"+n+".json");
  if(!wf.length)wf.push("data/weapons.json");
@@ -42,7 +42,7 @@ const CK=()=>["Custom",...Object.keys(CLS).filter(k=>k!="Custom").sort((a,b)=>(a
 const RN=(()=>{const m={};SK.forEach((s,i)=>{if(i>=15&&s!="???")m[s.toLowerCase()]=i});m.immob=16;return m})();
 function parseRes(t){const v={},ok=[],bad=[];String(t||"").split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{const m=s.match(/^(.*?)[\s:=]*([+-]?\d+(?:\.\d+)?)$/),k=m?RN[m[1].trim().toLowerCase()]:undefined;if(k===undefined){bad.push(s);return}v[k]=(v[k]||0)+ +m[2];ok.push(SK[k]+" "+m[2])});return{v,ok,bad}}
 const n0=v=>+v||0,r0=x=>Math.sign(x)*Math.round(Math.abs(x)),mr=x=>r0(x*100)/100,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),tr=Math.trunc;
-function prep(){CATS.forEach(c=>DB[c].forEach(r=>r.push(r[0].toLowerCase())))}
+function prep(){CATS.forEach(c=>DB[c].forEach(r=>r[10]=r[0].toLowerCase()))}
 function resolve(ci,n,l,d,c){
  n=String(n||"").trim();const z={st:SK.map(_=>0),lo:0,hi:0,el:""};if(!n)return{...z,none:1};
  const q=n.toLowerCase(),cand=DB[SLOTS[ci][0]].filter(r=>r[10].startsWith(q));
@@ -51,7 +51,7 @@ function resolve(ci,n,l,d,c){
  if(!lv.length)return{...z,err:"No version at Level "+L};
  const wd=d?1:0,wc=c?1:0,sc=r=>(r[2]==wd?0:r[2]==2?.5:1)+(r[3]==wc?0:r[3]==2?.5:1)+(r[9]?3:0),best=Math.min(...lv.map(sc)),m=lv.filter(r=>sc(r)==best);
  const r=m[0],st=SK.map(_=>0);for(let i=0;i<r[5].length;i+=2)st[r[5][i]]=r[5][i+1];
- return{st,lo:r[6],hi:r[7],el:r[4]||"",name:r[0],L,D:r[2],C:r[3],dup:m.length>1?m.length:0,fb:best-(r[9]?3:0)>=1,type:r[8]||"",cos:r[9]};
+ return{st,lo:r[6],hi:r[7],el:r[4]||"",name:r[0],L,D:r[2],C:r[3],dup:m.length>1?m.length:0,fb:best-(r[9]?3:0)>=1,type:r[8]||"",cos:r[9],link:/^https?:\/\//i.test(r[11]||"")?r[11]:""};
 }
 function compute(b){
  const eq=b.eq.map((e,i)=>resolve(i,e.n,e.l,e.d,e.c)),sum=SK.map((_,k)=>eq.reduce((a,e)=>a+e.st[k],0));
@@ -103,7 +103,7 @@ const lab=(l,p,v,x,k)=>`<div><label>${l}${q(k)}</label>${inp(p,v,0,x)}</div>`;
 function sel(l,p,v,o,k){return `<div><label>${l}${q(k)}</label><select data-p="${p}">${o.map(x=>{const [a,l]=String(x).split("|");return `<option value="${a}"${a==v?" selected":""}>${l||a}</option>`}).join("")}</select></div>`}
 function tabs(){$("tabs").innerHTML=(S.length>1?S.map((_,i)=>`<button data-t="${i}" class="${i==cur?"on":""}">Build ${i+1}</button>`).join(""):"")+`<button data-reset="1">Reset build</button>`}
 function build(){const b=S[cur];$("simple").checked=b.simple!==0;
- $("eq").innerHTML=b.eq.map((e,i)=>`<tr><td>${SLOTS[i][1]}</td><td><input data-p="eq.${i}.n" list="dl${i}" type="text" autocomplete="off" value="${esc(e.n)}"></td><td>${inp(`eq.${i}.l`,e.l,0,'min="1" max="90"')}</td><td><input type="checkbox" data-p="eq.${i}.d"${e.d?" checked":""}></td><td><input type="checkbox" data-p="eq.${i}.c"${e.c?" checked":""}></td><td class="res" id="r${i}"></td></tr>`).join("");
+ $("eq").innerHTML=b.eq.map((e,i)=>`<tr><td>${SLOTS[i][1]}</td><td><input data-p="eq.${i}.n" list="dl${i}" type="text" autocomplete="off" value="${esc(e.n)}"></td><td>${inp(`eq.${i}.l`,e.l,0,'min="1" max="90"')}</td><td><input type="checkbox" data-p="eq.${i}.d"${e.d?" checked":""}></td><td><input type="checkbox" data-p="eq.${i}.c"${e.c?" checked":""}></td><td id="pl${i}"></td><td class="res" id="r${i}"></td></tr>`).join("");
  $("chr").innerHTML=lab("Level","p.lvl",b.p.lvl,'min="1" max="90"')+sel("Class","p.cls",b.p.cls,CK(),"cls")+'<div id="pas"></div>'+sel("Damage type","p.main",b.p.main,["Highest|Unlocked","STR|Melee (STR)","DEX|Pierce (DEX)","INT|Magic (INT)"],"main")+'<div id="cust"></div>';pasui();custui();
  trn();
  $("flat").innerHTML=BL.slice(7).map((l,i)=>lab(l,"base."+(i+7),b.base[i+7],"","f"+(i+7))).join("");
@@ -125,8 +125,8 @@ function trh(){const b=S[cur],l=bud()-sp();$("trl").textContent=Math.min(90,n0(b
 function upd(){const b=S[cur],c=compute(b);trh();if($("cresout")){const r=c.pr;$("cresout").innerHTML=(r.ok.length?"Understood: "+esc(r.ok.join(", ")):"")+(r.bad.length?` <span class="bad">Not understood: ${esc(r.bad.join(", "))}</span>`:"")}
   const sg=v=>(v>0?"+":"")+v,SO=[12,14,13,7,11,10,9,6,5,3,4,2,1,0,8],RO=[15,17,16,18,19,20,...Array.from({length:18},(_,k)=>21+k)];
  const ln=(o,e)=>o.filter(k=>e.st[k]).map(k=>SK[k]+" "+sg(e.st[k])).join(", ");
- c.eq.forEach((e,i)=>{$("r"+i).innerHTML=e.err?`<span class="bad">${esc(e.err)}</span>`:[e.fb?"Closest DA/DC version shown":"",e.dup?e.dup+" matches, using first":""].filter(Boolean).map(s=>`<span class="bad">${s}</span>`).join("<br>")});
- $("cards").innerHTML=c.eq.map((e,i)=>e.none?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it">Empty</div></div>`:e.err?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it bad">${esc(e.err)}</div></div>`:`<div class="ic"><div class="ih">${SLOTS[i][1]}</div><div class="in">${esc(e.name)}</div><div class="it">${esc(e.type||SLOTS[i][1])}, Lvl ${e.L}${e.D==1?" · DA":""}${e.C==1?" · DC":""}${e.cos?" · Cosmetic":""}</div>${i==0&&!e.cos?`<div><b>Damage:</b> ${e.lo}-${e.hi}${e.el?" "+esc(e.el):""}</div>`:""}${ln(SO,e)?`<div><b>Stats:</b> ${ln(SO,e)}</div>`:""}${ln(RO,e)?`<div><b>Resists:</b> ${ln(RO,e)}</div>`:""}</div>`).join("");
+ c.eq.forEach((e,i)=>{$("pl"+i).innerHTML=e.link?`<a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Pedia ↗</a>`:"";$("r"+i).innerHTML=e.err?`<span class="bad">${esc(e.err)}</span>`:[e.fb?"Closest DA/DC version shown":"",e.dup?e.dup+" matches, using first":""].filter(Boolean).map(s=>`<span class="bad">${s}</span>`).join("<br>")});
+ $("cards").innerHTML=c.eq.map((e,i)=>e.none?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it">Empty</div></div>`:e.err?`<div class="ic em"><div class="ih">${SLOTS[i][1]}</div><div class="it bad">${esc(e.err)}</div></div>`:`<div class="ic"><div class="ih">${SLOTS[i][1]}</div><div class="in">${esc(e.name)}</div><div class="it">${esc(e.type||SLOTS[i][1])}, Lvl ${e.L}${e.D==1?" · DA":""}${e.C==1?" · DC":""}${e.cos?" · Cosmetic":""}</div>${i==0&&!e.cos?`<div><b>Damage:</b> ${e.lo}-${e.hi}${e.el?" "+esc(e.el):""}</div>`:""}${ln(SO,e)?`<div><b>Stats:</b> ${ln(SO,e)}</div>`:""}${ln(RO,e)?`<div><b>Resists:</b> ${ln(RO,e)}</div>`:""}${e.link?`<div class="pl"><a href="${esc(e.link)}" target="_blank" rel="noopener noreferrer">Pedia ↗</a></div>`:""}</div>`).join("");
  const R=(n,r)=>`<tr><th>${n}</th><td class="num">${fmt(r.nc)}</td><td class="num">${fmt(r.av)}</td><td class="num">${fmt(r.cr)}</td><td class="num">${fmt(r.tnc)}</td><td class="num">${fmt(r.tav)}</td><td class="num">${fmt(r.tcr)}</td></tr>`;
  $("out").innerHTML=`<div class="k"><div><span>Weapon + stat DMG</span><div class="big">${c.P22}–${c.Q22}</div></div><div><span>Avg hit (1 hit)</span><div class="big">${fmt(c.rAvg.av)}</div></div><div><span>Total DPT</span><div class="big">${fmt(c.dpt)}</div></div><div><span>Crit chance</span><div class="big">${(c.M28*100).toFixed(1)}%</div></div><div><span>HP / MP</span><div class="big">${fmt(c.hp)} / ${fmt(c.mp)}</div></div></div><p class="note">${esc(c.el||"No element")} · ${c.type} mainstat (${c.Q18}) · stat DMG +${c.Q19} · DoT stat DMG ${c.sd}</p><div class="sc"><table><thead><tr><th></th><th class="num">Noncrit</th><th class="num">Avg (crit-weighted)</th><th class="num">Crit</th><th class="num">Total noncrit</th><th class="num">Total avg</th><th class="num">Total crit</th></tr></thead><tbody>${R("Min",c.rMin)}${R("Avg",c.rAvg)}${R("Max",c.rMax)}</tbody></table></div><p class="note">“1 hit” columns are one hit; “Total” columns multiply by Hits and add DoT.</p>`;
  const P=n=>(Math.round(n*1000+1e-6)/10).toFixed(1)+"%",kv=(l,v)=>`<div class="kv"><b>${l}</b><span>${v}</span></div>`;
